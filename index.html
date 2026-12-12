@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0c101b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>AnRu Motion — Offline 9:16 Video Studio</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="./assets/icon-192.png">
+<link rel="apple-touch-icon" href="./assets/icon-192.png">
+<link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+
+<header class="studio-header">
+  <div class="brand-wrap">
+    <img src="./assets/icon-192.png" alt="AnRu Motion Logo" class="brand-logo" id="brandLogoImg">
+    <div class="brand-meta">
+      <div class="brand-title">AnRu Motion</div>
+      <div class="brand-sub" id="projectTitleSub">Offline 9:16 Studio</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button type="button" class="res-toggle" id="quickResBtn" title="Toggle 720p / 1080p">720p</button>
+    <button type="button" class="btn-export-top" id="openExportBtn">
+      <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span>Export</span>
+    </button>
+  </div>
+</header>
+
+<main class="workspace">
+  <!-- LEFT / TOP: 9:16 LIVE STAGE -->
+  <section class="stage-column">
+    <div class="stage-card">
+      <div class="canvas-box">
+        <canvas id="previewCanvas" width="720" height="1280"></canvas>
+        <div class="stage-pill" id="sceneCounterPill">Scene 1 / 4</div>
+        <div class="rec-badge" id="recBadge"><span class="rec-dot"></span>REC</div>
+      </div>
+
+      <div class="transport-wrap">
+        <div class="scrubber-bar">
+          <span id="timeCurrent">00:00.0</span>
+          <input type="range" id="timelineSlider" min="0" max="10" step="0.05" value="0" aria-label="Timeline scrubber">
+          <span id="timeTotal">00:10.0</span>
+        </div>
+
+        <div class="transport-controls">
+          <button type="button" class="icon-btn" id="prevSceneBtn" title="Previous Scene" aria-label="Previous Scene">
+            <svg class="ico" viewBox="0 0 24 24"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="restartBtn" title="Restart" aria-label="Restart">
+            <svg class="ico" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+          </button>
+          <button type="button" class="play-btn" id="playPauseBtn">
+            <svg class="ico" id="playIconSvg" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3" fill="currentColor"/></svg>
+            <svg class="ico" id="pauseIconSvg" viewBox="0 0 24 24" style="display:none;"><rect x="6" y="4" width="4" height="16" fill="currentColor"/><rect x="14" y="4" width="4" height="16" fill="currentColor"/></svg>
+            <span id="playPauseText">Play</span>
+          </button>
+          <button type="button" class="icon-btn" id="nextSceneBtn" title="Next Scene" aria-label="Next Scene">
+            <svg class="ico" viewBox="0 0 24 24"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT / BOTTOM: TIMELINE + INSPECTOR -->
+  <section class="editor-column">
+    <!-- VISUAL MULTI-TRACK TIMELINE -->
+    <div class="timeline-card">
+      <div class="timeline-top">
+        <div class="timeline-label">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="8" y1="4" x2="8" y2="20"/><line x1="16" y1="4" x2="16" y2="20"/></svg>
+          <span>Scenes Track</span>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn" id="bulkImageBtn" style="min-height:30px; padding:4px 9px; font-size:11px;">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <span>Bulk Photos</span>
+          </button>
+          <button type="button" class="btn btn-primary" id="addSceneBtn" style="min-height:30px; padding:4px 9px; font-size:11px;">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Add Scene</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="scene-strip" id="sceneStrip"></div>
+
+      <div class="audio-track-bar empty" id="audioTrackBar">
+        <div class="audio-track-left">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          <span class="audio-track-name" id="audioTrackLabel">No voiceover loaded</span>
+        </div>
+        <button type="button" class="btn" id="quickAudioBtn" style="min-height:28px; padding:3px 9px; font-size:11px;">Add Audio</button>
+      </div>
+    </div>
+
+    <!-- TOOL INSPECTOR -->
+    <div class="inspector-card">
+      <!-- Desktop Dock -->
+      <nav class="desktop-dock" role="tablist">
+        <button type="button" class="dock-btn active" data-tool="scene">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          <span>Scene</span>
+        </button>
+        <button type="button" class="dock-btn" data-tool="effects">
+          <svg class="ico" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span>Effects</span>
+        </button>
+        <button type="button" class="dock-btn" data-tool="audio">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          <span>Audio</span>
+        </button>
+        <button type="button" class="dock-btn" data-tool="import">
+          <svg class="ico" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          <span>JSON / ZIP</span>
+        </button>
+        <button type="button" class="dock-btn" data-tool="brand">
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Brand</span>
+        </button>
+      </nav>
+
+      <!-- PANEL 1: VISUAL SCENE EDITOR -->
+      <div class="panel-body active" id="panel-scene">
+        <div class="box-card" style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+          <div>
+            <div class="box-title" id="editingSceneTitle">Editing Scene 1</div>
+            <div class="box-sub" style="margin-bottom:0;" id="editingScenePhotoStatus">Using 2D Procedural Background</div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="sceneUploadPhotoBtn">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              <span>Photo</span>
+            </button>
+            <button type="button" class="btn btn-danger" id="sceneRemovePhotoBtn" style="display:none;">Remove Photo</button>
+            <button type="button" class="btn btn-danger" id="deleteSceneBtn" title="Delete Scene" aria-label="Delete Scene">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="scText">Caption Text (Hindi / Hinglish / English)</label>
+          <textarea id="scText" class="textarea" placeholder="Type caption for this scene..."></textarea>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="scBadge">Top Hook Badge</label>
+            <input type="text" id="scBadge" class="input" placeholder="Optional pill tag">
+          </div>
+          <div class="field">
+            <label for="scDuration">Duration (Seconds)</label>
+            <input type="number" id="scDuration" class="input" min="0.5" max="30" step="0.1">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="scMotion">Camera Motion</label>
+            <select id="scMotion" class="select">
+              <option value="zoom_in">Ken Burns Zoom In</option>
+              <option value="zoom_out">Ken Burns Zoom Out</option>
+              <option value="pan_left">Pan Left</option>
+              <option value="pan_right">Pan Right</option>
+              <option value="shake">Camera Shake</option>
+              <option value="float">Gentle Float</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="scTransition">Transition In</label>
+            <select id="scTransition" class="select">
+              <option value="fade">Fade</option>
+              <option value="flash">Flash Cut</option>
+              <option value="zoom_cut">Zoom Cut</option>
+              <option value="slide_up">Slide Up</option>
+              <option value="none">None</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="scCaptionStyle">Caption Animation</label>
+            <select id="scCaptionStyle" class="select">
+              <option value="karaoke">Karaoke Highlight</option>
+              <option value="bold_pop">Viral Bold Pop</option>
+              <option value="fade_up">Poetic Fade Up</option>
+              <option value="typewriter">Typewriter</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="scCaptionPos">Caption Position</label>
+            <select id="scCaptionPos" class="select">
+              <option value="bottom">Bottom</option>
+              <option value="center">Center</option>
+              <option value="top">Top</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field" style="margin-bottom:0;">
+            <label for="scBgTheme">2D Background Theme</label>
+            <select id="scBgTheme" class="select">
+              <option value="moon_night">Moon Night</option>
+              <option value="sunset_glow">Sunset Glow</option>
+              <option value="neon_grid">Neon Synthwave Grid</option>
+              <option value="aurora_dark">Dark Aurora</option>
+              <option value="minimal_dark">Minimal Dark</option>
+            </select>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="scMotif">2D Visual Motif</label>
+            <select id="scMotif" class="select">
+              <option value="none">None</option>
+              <option value="moon">Glowing Moon</option>
+              <option value="heart_pulse">Heart Pulse</option>
+              <option value="waveform">Audio Waveform</option>
+              <option value="code_rain">Code Rain</option>
+              <option value="rings">Pulse Rings</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL 2: EFFECTS & OVERLAYS -->
+      <div class="panel-body" id="panel-effects">
+        <div class="field">
+          <label>Atmospheric Particles Overlay</label>
+          <div class="chip-grid" id="particleChips">
+            <button type="button" class="effect-chip" data-particle="petals">Rose Petals</button>
+            <button type="button" class="effect-chip" data-particle="rain">Rain</button>
+            <button type="button" class="effect-chip" data-particle="dust">Golden Dust</button>
+            <button type="button" class="effect-chip" data-particle="sparks">Sparks</button>
+            <button type="button" class="effect-chip" data-particle="stars">Stars</button>
+            <button type="button" class="effect-chip" data-particle="snow">Snow</button>
+            <button type="button" class="effect-chip" data-particle="none">None</button>
+          </div>
+        </div>
+
+        <div class="toggle-list">
+          <div class="toggle-row">
+            <span>Cinematic Dark Vignette</span>
+            <button type="button" class="switch" id="swVignette" aria-label="Toggle Vignette"></button>
+          </div>
+          <div class="toggle-row">
+            <span>Glow Captions</span>
+            <button type="button" class="switch" id="swGlow" aria-label="Toggle Glow Captions"></button>
+          </div>
+          <div class="toggle-row">
+            <span>Subtle Film Grain</span>
+            <button type="button" class="switch" id="swGrain" aria-label="Toggle Film Grain"></button>
+          </div>
+          <div class="toggle-row">
+            <span>Top Reel Progress Bar</span>
+            <button type="button" class="switch" id="swProgress" aria-label="Toggle Progress Bar"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL 3: AUDIO -->
+      <div class="panel-body" id="panel-audio">
+        <div class="box-card">
+          <div class="box-title">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            <span>Voiceover / Background Music</span>
+          </div>
+          <div class="box-sub">Upload local MP3, WAV, or M4A directly from phone storage. Zero CORS issues.</div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="uploadAudioBtn">Upload Audio File</button>
+            <button type="button" class="btn" id="syncAudioBtn" style="display:none;">Auto-Sync Scenes to Audio</button>
+            <button type="button" class="btn btn-danger" id="removeAudioBtn" style="display:none;">Remove</button>
+          </div>
+        </div>
+
+        <div class="box-card" id="audioSettingsCard" style="display:none;">
+          <div class="field" style="margin-bottom:0;">
+            <label for="audioVolSlider">Audio Volume (<span id="audioVolLabel">100%</span>)</label>
+            <input type="range" id="audioVolSlider" min="0" max="1" step="0.05" value="1">
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL 4: JSON & PROJECT ZIP IMPORT / EXPORT -->
+      <div class="panel-body" id="panel-import">
+        <div class="box-card">
+          <div class="box-title">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+            <span>Project Bundle (.ZIP) — 1-Tap Import &amp; Backup</span>
+          </div>
+          <div class="box-sub">Import a .zip containing project.json + scene images + voiceover MP3, or export your current project as a .zip to share.</div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="importZipBtn">Import Project .ZIP</button>
+            <button type="button" class="btn" id="exportZipBtn">Export Project .ZIP</button>
+          </div>
+        </div>
+
+        <div class="box-card" style="margin-bottom:0;">
+          <div class="box-title">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            <span>Normal JSON Scene Code</span>
+          </div>
+          <div class="btn-row" style="margin-bottom:8px;">
+            <select id="presetSelect" class="select" style="flex:1; min-width:150px;">
+              <option value="shayari_petals">Preset: Shayari Nights (2D + Petals)</option>
+              <option value="viral_hinglish">Preset: Viral Hinglish Tech Reel</option>
+              <option value="coding_neon">Preset: Coding Neon Grid</option>
+            </select>
+            <button type="button" class="btn" id="loadPresetBtn">Load</button>
+          </div>
+
+          <textarea id="jsonEditor" class="code-editor" spellcheck="false" aria-label="JSON Scene Code"></textarea>
+          <div id="jsonErrorBox" class="error-banner"></div>
+
+          <div class="btn-row" style="margin-top:8px;">
+            <button type="button" class="btn btn-primary" id="applyJsonBtn" style="flex:1;">Apply JSON</button>
+            <button type="button" class="btn" id="formatJsonBtn">Format</button>
+            <button type="button" class="btn" id="copyJsonBtn">Copy</button>
+            <button type="button" class="btn" id="copyPromptBtn">AI Prompt</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL 5: BRAND & STYLE -->
+      <div class="panel-body" id="panel-brand">
+        <div class="grid-2">
+          <div class="field">
+            <label for="metaTitle">Project Title</label>
+            <input type="text" id="metaTitle" class="input" placeholder="My Reel">
+          </div>
+          <div class="field">
+            <label for="metaWatermark">Watermark Handle</label>
+            <input type="text" id="metaWatermark" class="input" placeholder="@anru.dev">
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Accent Color</label>
+          <div class="swatch-row" id="accentSwatches">
+            <button type="button" class="swatch" data-color="#fbbf24" style="background:#fbbf24;" aria-label="Amber"></button>
+            <button type="button" class="swatch" data-color="#a78bfa" style="background:#a78bfa;" aria-label="Violet"></button>
+            <button type="button" class="swatch" data-color="#38bdf8" style="background:#38bdf8;" aria-label="Cyan"></button>
+            <button type="button" class="swatch" data-color="#fb7185" style="background:#fb7185;" aria-label="Rose"></button>
+            <button type="button" class="swatch" data-color="#4ade80" style="background:#4ade80;" aria-label="Emerald"></button>
+            <button type="button" class="swatch" data-color="#f97316" style="background:#f97316;" aria-label="Orange"></button>
+            <input type="color" id="customAccentInput" value="#fbbf24" style="width:32px; height:32px; border:none; background:none; cursor:pointer;" aria-label="Custom accent color">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field" style="margin-bottom:0;">
+            <label for="metaTextColor">Caption Text Color</label>
+            <input type="color" id="metaTextColor" value="#ffffff" class="input" style="height:40px; padding:4px;">
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="metaFps">Frame Rate (FPS)</label>
+            <select id="metaFps" class="select">
+              <option value="30">30 FPS (Smooth Mobile)</option>
+              <option value="60">60 FPS (High Motion)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- MOBILE FIXED BOTTOM DOCK -->
+<nav class="mobile-dock" role="tablist">
+  <button type="button" class="dock-btn active" data-tool="scene">
+    <svg class="ico" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+    <span>Scene</span>
+  </button>
+  <button type="button" class="dock-btn" data-tool="effects">
+    <svg class="ico" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+    <span>Effects</span>
+  </button>
+  <button type="button" class="dock-btn" data-tool="audio">
+    <svg class="ico" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+    <span>Audio</span>
+  </button>
+  <button type="button" class="dock-btn" data-tool="import">
+    <svg class="ico" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+    <span>JSON/ZIP</span>
+  </button>
+  <button type="button" class="dock-btn" data-tool="brand">
+    <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    <span>Brand</span>
+  </button>
+</nav>
+
+<!-- EXPORT MODAL SHEET -->
+<div class="modal-backdrop" id="exportModal" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <div class="modal-title" id="exportModalTitle">Export 9:16 Video</div>
+      <button type="button" class="icon-btn" id="closeExportBtn" aria-label="Close">
+        <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label for="exportResSelect">Resolution</label>
+        <select id="exportResSelect" class="select">
+          <option value="720x1280" selected>720 x 1280 (HD)</option>
+          <option value="1080x1920">1080 x 1920 (Full HD)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="exportBitrateSelect">Quality Bitrate</label>
+        <select id="exportBitrateSelect" class="select">
+          <option value="4000000">4 Mbps (Compact)</option>
+          <option value="6000000" selected>6 Mbps (Crisp Reels)</option>
+          <option value="10000000">10 Mbps (Ultra)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-success" id="startExportBtn" style="flex:1;">Render &amp; Download Video</button>
+      <button type="button" class="btn btn-danger" id="cancelExportBtn" style="display:none;">Cancel</button>
+    </div>
+
+    <div class="progress-box" id="exportProgressBox">
+      <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700;">
+        <span id="exportStatusLabel">Rendering video...</span>
+        <span id="exportPctLabel">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="exportProgressFill"></div>
+      </div>
+    </div>
+
+    <div class="download-banner" id="exportDownloadBanner">
+      <div>
+        <div style="font-size:12px; font-weight:800; color:#4ade80;">Export Complete</div>
+        <div style="font-size:11px; color:var(--muted);" id="exportFileMeta">video.webm</div>
+      </div>
+      <a id="exportDownloadLink" class="btn btn-success" download="anru_motion.webm" href="#exportModal">Download</a>
+    </div>
+  </div>
+</div>
+
+<!-- HIDDEN FILE INPUTS -->
+<input type="file" id="singlePhotoInput" class="hidden-input" accept="image/*">
+<input type="file" id="bulkPhotoInput" class="hidden-input" accept="image/*" multiple>
+<input type="file" id="audioInput" class="hidden-input" accept="audio/*">
+<input type="file" id="zipImportInput" class="hidden-input" accept=".zip,application/zip">
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="./js/zip.js"></script>
+<script src="./js/engine.js"></script>
+<script src="./js/exporter.js"></script>
+<script src="./js/app.js"></script>
+</body>
+</html>
