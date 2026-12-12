@@ -55,6 +55,423 @@
     return lines;
   }
 
+  function drawCitySkyline(c, w, h, baseY, color) {
+    c.save();
+    c.fillStyle = color;
+    const buildings = [
+      [0.00, 0.09, 0.08], [0.08, 0.13, 0.07], [0.14, 0.07, 0.09],
+      [0.23, 0.11, 0.08], [0.30, 0.15, 0.09], [0.40, 0.09, 0.10],
+      [0.51, 0.12, 0.08], [0.60, 0.16, 0.09], [0.70, 0.08, 0.07],
+      [0.78, 0.14, 0.08], [0.87, 0.19, 0.05], [0.93, 0.10, 0.08]
+    ];
+    buildings.forEach(([bx, bh, bw], idx) => {
+      const x = bx * w;
+      const bhPx = bh * h;
+      const bwPx = bw * w;
+      if (idx % 3 === 1) {
+        // Dome silhouette
+        c.beginPath();
+        c.arc(x + bwPx / 2, baseY - bhPx * 0.55, bwPx * 0.55, Math.PI, 0);
+        c.lineTo(x + bwPx, baseY);
+        c.lineTo(x, baseY);
+        c.closePath();
+        c.fill();
+      } else {
+        c.fillRect(x, baseY - bhPx, bwPx, bhPx);
+      }
+    });
+    // Ground terrace
+    c.fillStyle = 'rgba(7, 8, 16, 0.92)';
+    c.fillRect(0, baseY, w, h - baseY);
+    c.restore();
+  }
+
+  function drawGlowingMoon(c, w, h, mx, my, mr, globalT) {
+    const glow = c.createRadialGradient(mx, my, mr * 0.35, mx, my, mr * 3.2);
+    glow.addColorStop(0, 'rgba(254, 243, 199, 0.58)');
+    glow.addColorStop(0.42, 'rgba(251, 191, 36, 0.14)');
+    glow.addColorStop(1, 'rgba(251, 191, 36, 0)');
+    c.fillStyle = glow;
+    c.beginPath();
+    c.arc(mx, my, mr * 3.2, 0, Math.PI * 2);
+    c.fill();
+
+    c.fillStyle = '#fef3c7';
+    c.beginPath();
+    c.arc(mx, my, mr, 0, Math.PI * 2);
+    c.fill();
+
+    c.fillStyle = 'rgba(217, 119, 6, 0.14)';
+    c.beginPath();
+    c.arc(mx - mr * 0.28, my - mr * 0.15, mr * 0.22, 0, Math.PI * 2);
+    c.arc(mx + mr * 0.25, my + mr * 0.22, mr * 0.16, 0, Math.PI * 2);
+    c.fill();
+  }
+
+  // =========================================================================
+  // 2D STORY CHARACTER SCENES (PURE PROCEDURAL CANVAS ANIMATION)
+  // =========================================================================
+  function drawStoryOpenDoorWait(c, w, h, p, globalT) {
+    const baseY = h * 0.67;
+    drawCitySkyline(c, w, h, baseY, 'rgba(28, 22, 46, 0.78)');
+    drawGlowingMoon(c, w, h, w * 0.5, h * 0.17, w * 0.088, globalT);
+
+    // Wall Frame
+    const wallW = w * 0.64;
+    const wallH = h * 0.39;
+    const wallX = (w - wallW) / 2;
+    const wallY = baseY - wallH;
+    c.fillStyle = '#120d1d';
+    c.fillRect(wallX, wallY, wallW, wallH);
+    c.strokeStyle = 'rgba(255,255,255,0.06)';
+    c.lineWidth = 2;
+    c.strokeRect(wallX, wallY, wallW, wallH);
+
+    // Arched Doorway
+    const doorW = wallW * 0.44;
+    const doorH = wallH * 0.80;
+    const doorX = w * 0.5 - doorW * 0.58;
+    const doorY = baseY - doorH;
+
+    // Warm interior doorway glow
+    const doorGlow = c.createLinearGradient(doorX, doorY, doorX, baseY);
+    doorGlow.addColorStop(0, '#3b152d');
+    doorGlow.addColorStop(1, '#7c2d12');
+    c.save();
+    c.beginPath();
+    c.moveTo(doorX, baseY);
+    c.lineTo(doorX, doorY + doorW / 2);
+    c.arc(doorX + doorW / 2, doorY + doorW / 2, doorW / 2, Math.PI, 0);
+    c.lineTo(doorX + doorW, baseY);
+    c.closePath();
+    c.fillStyle = doorGlow;
+    c.fill();
+    c.strokeStyle = '#fbbf24';
+    c.lineWidth = Math.max(3, w * 0.0055);
+    c.stroke();
+    c.clip();
+
+    // Billowing crimson curtain inside doorway
+    const sway = Math.sin(globalT * 2.4) * (doorW * 0.12);
+    c.fillStyle = '#9f1239';
+    c.beginPath();
+    c.moveTo(doorX, doorY);
+    c.lineTo(doorX + doorW * 0.68, doorY);
+    c.quadraticCurveTo(doorX + doorW * 0.55 + sway, doorY + doorH * 0.5, doorX + doorW * 0.48 + sway * 1.4, baseY);
+    c.lineTo(doorX, baseY);
+    c.closePath();
+    c.fill();
+
+    // Curtain fold highlights
+    c.strokeStyle = 'rgba(251, 113, 133, 0.35)';
+    c.lineWidth = 2;
+    for (let k = 1; k <= 3; k++) {
+      c.beginPath();
+      c.moveTo(doorX + doorW * (k * 0.16), doorY + 12);
+      c.quadraticCurveTo(doorX + doorW * (k * 0.14) + sway * 0.7, doorY + doorH * 0.5, doorX + doorW * (k * 0.12) + sway, baseY);
+      c.stroke();
+    }
+    c.restore();
+
+    // Glowing Clay Diya on doorstep
+    const diyaX = doorX + doorW * 0.72;
+    const diyaY = baseY - h * 0.008;
+    const flick = 0.85 + Math.sin(globalT * 14) * 0.15;
+    const dGlow = c.createRadialGradient(diyaX, diyaY - 12, 4, diyaX, diyaY - 12, w * 0.15 * flick);
+    dGlow.addColorStop(0, 'rgba(253, 224, 71, 0.85)');
+    dGlow.addColorStop(0.45, 'rgba(245, 158, 11, 0.25)');
+    dGlow.addColorStop(1, 'rgba(245, 158, 11, 0)');
+    c.fillStyle = dGlow;
+    c.beginPath();
+    c.arc(diyaX, diyaY - 12, w * 0.15 * flick, 0, Math.PI * 2);
+    c.fill();
+
+    // Flame
+    c.fillStyle = '#fef08a';
+    c.beginPath();
+    c.ellipse(diyaX, diyaY - 14, w * 0.009 * flick, h * 0.015 * flick, 0, 0, Math.PI * 2);
+    c.fill();
+    // Clay bowl
+    c.fillStyle = '#b45309';
+    c.beginPath();
+    c.arc(diyaX, diyaY - 4, w * 0.025, 0, Math.PI);
+    c.fill();
+
+    // Waiting 2D Woman Character Silhouette (right side of doorway)
+    const cx = doorX + doorW + w * 0.055;
+    const cy = baseY;
+    const charH = wallH * 0.68;
+    const breeze = Math.sin(globalT * 2.0) * (w * 0.015);
+
+    // Flowing crimson shawl / dupatta
+    c.fillStyle = '#be123c';
+    c.beginPath();
+    c.moveTo(cx - w * 0.04, cy - charH * 0.62);
+    c.quadraticCurveTo(cx - w * 0.11 + breeze, cy - charH * 0.30, cx - w * 0.15 + breeze * 1.4, cy - charH * 0.05);
+    c.lineTo(cx - w * 0.06 + breeze, cy - charH * 0.03);
+    c.quadraticCurveTo(cx - w * 0.04, cy - charH * 0.30, cx + w * 0.01, cy - charH * 0.52);
+    c.closePath();
+    c.fill();
+
+    // Dress body
+    c.fillStyle = '#9f1239';
+    c.beginPath();
+    c.moveTo(cx - w * 0.042, cy - charH * 0.64);
+    c.lineTo(cx + w * 0.042, cy - charH * 0.64);
+    c.lineTo(cx + w * 0.068, cy);
+    c.lineTo(cx - w * 0.052, cy);
+    c.closePath();
+    c.fill();
+
+    // Head & long dark hair
+    c.fillStyle = '#d6a488';
+    c.beginPath();
+    c.arc(cx, cy - charH * 0.74, w * 0.034, 0, Math.PI * 2);
+    c.fill();
+
+    c.fillStyle = '#09090b';
+    c.beginPath();
+    c.arc(cx, cy - charH * 0.74, w * 0.035, Math.PI * 0.9, Math.PI * 2.1);
+    c.lineTo(cx + w * 0.036, cy - charH * 0.42);
+    c.lineTo(cx - w * 0.034, cy - charH * 0.42);
+    c.closePath();
+    c.fill();
+  }
+
+  function drawStoryTwoApart(c, w, h, p, globalT) {
+    const baseY = h * 0.66;
+    drawCitySkyline(c, w, h, baseY, 'rgba(32, 20, 48, 0.85)');
+    drawGlowingMoon(c, w, h, w * 0.5, h * 0.18, w * 0.092, globalT);
+
+    // Emotional drift apart over scene progress
+    const drift = p * w * 0.06;
+    const charH = h * 0.26;
+    const breeze = Math.sin(globalT * 2.2) * (w * 0.015);
+
+    // Left Character (Man silhouette looking away left)
+    const mx = w * 0.32 - drift;
+    const my = baseY;
+    c.fillStyle = '#334155';
+    c.beginPath();
+    c.moveTo(mx - w * 0.045, my - charH * 0.68);
+    c.lineTo(mx + w * 0.045, my - charH * 0.68);
+    c.lineTo(mx + w * 0.058, my);
+    c.lineTo(mx - w * 0.058, my);
+    c.closePath();
+    c.fill();
+
+    // Shoulder cloak accent
+    c.fillStyle = '#1e293b';
+    c.beginPath();
+    c.moveTo(mx - w * 0.046, my - charH * 0.68);
+    c.lineTo(mx + w * 0.01, my - charH * 0.68);
+    c.lineTo(mx - w * 0.01, my);
+    c.lineTo(mx - w * 0.058, my);
+    c.closePath();
+    c.fill();
+
+    // Head
+    c.fillStyle = '#c89b7b';
+    c.beginPath();
+    c.arc(mx, my - charH * 0.80, w * 0.034, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = '#0f172a';
+    c.beginPath();
+    c.arc(mx, my - charH * 0.82, w * 0.036, Math.PI, Math.PI * 2);
+    c.fill();
+
+    // Right Character (Woman silhouette facing away right)
+    const wx = w * 0.68 + drift;
+    const wy = baseY;
+
+    // Flowing shawl in wind
+    c.fillStyle = '#e11d48';
+    c.beginPath();
+    c.moveTo(wx - w * 0.03, wy - charH * 0.64);
+    c.quadraticCurveTo(wx - w * 0.12 + breeze, wy - charH * 0.34, wx - w * 0.16 + breeze * 1.4, wy - charH * 0.12);
+    c.lineTo(wx - w * 0.08 + breeze, wy - charH * 0.08);
+    c.closePath();
+    c.fill();
+
+    c.fillStyle = '#9f1239';
+    c.beginPath();
+    c.moveTo(wx - w * 0.04, wy - charH * 0.66);
+    c.lineTo(wx + w * 0.04, wy - charH * 0.66);
+    c.lineTo(wx + w * 0.064, wy);
+    c.lineTo(wx - w * 0.05, wy);
+    c.closePath();
+    c.fill();
+
+    c.fillStyle = '#09090b';
+    c.beginPath();
+    c.arc(wx, wy - charH * 0.78, w * 0.035, 0, Math.PI * 2);
+    c.fill();
+    c.fillRect(wx - w * 0.034, wy - charH * 0.78, w * 0.068, charH * 0.30);
+
+    // Subtle terrace railing line
+    c.strokeStyle = 'rgba(255,255,255,0.14)';
+    c.lineWidth = 3;
+    c.beginPath();
+    c.moveTo(0, baseY);
+    c.lineTo(w, baseY);
+    c.stroke();
+  }
+
+  function drawStorySoulsMerge(c, w, h, p, globalT) {
+    const baseY = h * 0.67;
+    drawCitySkyline(c, w, h, baseY, 'rgba(15, 23, 42, 0.88)');
+    drawGlowingMoon(c, w, h, w * 0.5, h * 0.21, w * 0.092, globalT);
+
+    // Two ethereal floating soul silhouettes ascending & drifting together
+    const ease = p * p * (3 - 2 * p);
+    const leftX = w * (0.31 + ease * 0.16);
+    const rightX = w * (0.69 - ease * 0.16);
+    const liftY = h * (0.48 - ease * 0.18) + Math.sin(globalT * 2.5) * (h * 0.012);
+    const fadeOut = p > 0.72 ? Math.max(0.25, 1 - (p - 0.72) / 0.28) : 1;
+
+    function drawSoul(x, y, color, glowCol) {
+      c.save();
+      c.globalAlpha = 0.88 * fadeOut;
+      c.shadowColor = glowCol;
+      c.shadowBlur = 26;
+      c.fillStyle = color;
+
+      // Head orb
+      c.beginPath();
+      c.arc(x, y - h * 0.075, w * 0.036, 0, Math.PI * 2);
+      c.fill();
+
+      // Tapered ethereal body
+      c.beginPath();
+      c.moveTo(x - w * 0.048, y - h * 0.025);
+      c.quadraticCurveTo(x, y - h * 0.04, x + w * 0.048, y - h * 0.025);
+      c.lineTo(x, y + h * 0.14);
+      c.closePath();
+      c.fill();
+      c.restore();
+    }
+
+    drawSoul(leftX, liftY, '#93c5fd', '#38bdf8');
+    drawSoul(rightX, liftY, '#fdba74', '#fbbf24');
+
+    // Merge glow burst when they meet
+    if (p > 0.55) {
+      const bp = (p - 0.55) / 0.45;
+      const bGlow = c.createRadialGradient(w * 0.5, liftY, 6, w * 0.5, liftY, w * 0.34 * bp);
+      bGlow.addColorStop(0, `rgba(254, 243, 199, ${(0.75 * (1 - bp * 0.5)).toFixed(2)})`);
+      bGlow.addColorStop(1, 'rgba(254, 243, 199, 0)');
+      c.fillStyle = bGlow;
+      c.beginPath();
+      c.arc(w * 0.5, liftY, w * 0.34 * bp, 0, Math.PI * 2);
+      c.fill();
+    }
+  }
+
+  function drawStoryLoneTraveler(c, w, h, p, globalT) {
+    const baseY = h * 0.68;
+    drawCitySkyline(c, w, h, baseY, 'rgba(18, 22, 42, 0.84)');
+    drawGlowingMoon(c, w, h, w * 0.72, h * 0.18, w * 0.082, globalT);
+
+    // Traveler walking slowly across the path
+    const tx = w * (0.28 + p * 0.36);
+    const bob = Math.abs(Math.sin(globalT * 5.2)) * (h * 0.008);
+    const ty = baseY - bob;
+    const charH = h * 0.24;
+
+    // Cloak silhouette
+    c.fillStyle = '#0f172a';
+    c.beginPath();
+    c.moveTo(tx - w * 0.04, ty - charH * 0.68);
+    c.lineTo(tx + w * 0.036, ty - charH * 0.68);
+    c.lineTo(tx + w * 0.055, ty);
+    c.lineTo(tx - w * 0.075, ty);
+    c.closePath();
+    c.fill();
+
+    // Head
+    c.beginPath();
+    c.arc(tx, ty - charH * 0.78, w * 0.032, 0, Math.PI * 2);
+    c.fill();
+
+    // Swinging Warm Lantern
+    const lx = tx + w * 0.085 + Math.sin(globalT * 4) * (w * 0.01);
+    const ly = ty - charH * 0.34;
+    const lGlow = c.createRadialGradient(lx, ly, 4, lx, ly, w * 0.22);
+    lGlow.addColorStop(0, 'rgba(253, 224, 71, 0.85)');
+    lGlow.addColorStop(0.45, 'rgba(245, 158, 11, 0.22)');
+    lGlow.addColorStop(1, 'rgba(245, 158, 11, 0)');
+    c.fillStyle = lGlow;
+    c.beginPath();
+    c.arc(lx, ly, w * 0.22, 0, Math.PI * 2);
+    c.fill();
+
+    c.strokeStyle = '#fbbf24';
+    c.lineWidth = 3;
+    c.beginPath();
+    c.moveTo(tx + w * 0.03, ty - charH * 0.52);
+    c.lineTo(lx, ly - 10);
+    c.stroke();
+
+    c.fillStyle = '#fef08a';
+    c.fillRect(lx - w * 0.012, ly - 10, w * 0.024, h * 0.024);
+  }
+
+  function drawStoryRainWindow(c, w, h, p, globalT) {
+    // Dark cozy room wall with glowing window frame
+    const winW = w * 0.64;
+    const winH = h * 0.42;
+    const winX = (w - winW) / 2;
+    const winY = h * 0.14;
+
+    drawGlowingMoon(c, w, h, winX + winW * 0.66, winY + winH * 0.32, w * 0.075, globalT);
+
+    // Window pane frame
+    c.strokeStyle = '#1e293b';
+    c.lineWidth = Math.max(12, w * 0.024);
+    c.strokeRect(winX, winY, winW, winH);
+    c.lineWidth = Math.max(6, w * 0.01);
+    c.beginPath();
+    c.moveTo(winX + winW / 2, winY);
+    c.lineTo(winX + winW / 2, winY + winH);
+    c.moveTo(winX, winY + winH * 0.55);
+    c.lineTo(winX + winW, winY + winH * 0.55);
+    c.stroke();
+
+    // Sill & seated 2D character silhouette
+    const sillY = winY + winH;
+    c.fillStyle = '#090d16';
+    c.fillRect(0, sillY, w, h - sillY);
+
+    const sx = winX + winW * 0.28;
+    const sy = sillY + h * 0.01;
+    c.fillStyle = '#020617';
+    // Seated body
+    c.beginPath();
+    c.arc(sx, sy - h * 0.11, w * 0.042, 0, Math.PI * 2);
+    c.fill();
+    c.beginPath();
+    c.moveTo(sx - w * 0.045, sy - h * 0.075);
+    c.quadraticCurveTo(sx + w * 0.03, sy - h * 0.07, sx + w * 0.055, sy);
+    c.lineTo(sx - w * 0.06, sy);
+    c.closePath();
+    c.fill();
+
+    // Warm desk lamp glow on right sill
+    const lx = winX + winW * 0.82;
+    const ly = sillY - h * 0.03;
+    const lampGlow = c.createRadialGradient(lx, ly, 4, lx, ly, w * 0.18);
+    lampGlow.addColorStop(0, 'rgba(251, 191, 36, 0.72)');
+    lampGlow.addColorStop(1, 'rgba(251, 191, 36, 0)');
+    c.fillStyle = lampGlow;
+    c.beginPath();
+    c.arc(lx, ly, w * 0.18, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = '#fef08a';
+    c.beginPath();
+    c.arc(lx, ly, w * 0.018, 0, Math.PI * 2);
+    c.fill();
+  }
+
   function drawCoverImage(c, img, w, h, motion, p, localT) {
     const imgRatio = img.width / img.height;
     const canvasRatio = w / h;
@@ -123,22 +540,22 @@
 
     const grad = c.createLinearGradient(0, 0, 0, h);
     if (theme === 'moon_night') {
-      grad.addColorStop(0, '#050816');
-      grad.addColorStop(0.55, '#0f172a');
-      grad.addColorStop(1, '#1e1b4b');
+      grad.addColorStop(0, '#090617');
+      grad.addColorStop(0.55, '#1d1230');
+      grad.addColorStop(1, '#120d1d');
     } else if (theme === 'sunset_glow') {
       grad.addColorStop(0, '#1e1136');
-      grad.addColorStop(0.45, '#6b1d45');
-      grad.addColorStop(0.8, '#c2410c');
-      grad.addColorStop(1, '#1c1018');
+      grad.addColorStop(0.45, '#5b1a3d');
+      grad.addColorStop(0.8, '#9a3412');
+      grad.addColorStop(1, '#160d18');
     } else if (theme === 'neon_grid') {
       grad.addColorStop(0, '#040712');
       grad.addColorStop(0.55, '#0d1033');
       grad.addColorStop(1, '#1c0b36');
     } else if (theme === 'aurora_dark') {
-      grad.addColorStop(0, '#041218');
-      grad.addColorStop(0.5, '#0b2239');
-      grad.addColorStop(1, '#090d16');
+      grad.addColorStop(0, '#041224');
+      grad.addColorStop(0.5, '#0e2954');
+      grad.addColorStop(1, '#070b18');
     } else {
       grad.addColorStop(0, '#090d16');
       grad.addColorStop(1, '#171f33');
@@ -146,18 +563,21 @@
     c.fillStyle = grad;
     c.fillRect(-w * 0.1, -h * 0.1, w * 1.2, h * 1.2);
 
-    if (theme === 'moon_night') {
-      for (let i = 0; i < 65; i++) {
+    // Stars for night themes
+    if (theme === 'moon_night' || theme === 'aurora_dark' || theme === 'sunset_glow') {
+      for (let i = 0; i < 60; i++) {
         const sx = seededRandom(i * 3.1) * w;
-        const sy = seededRandom(i * 7.3) * h * 0.72;
-        const r = 0.8 + seededRandom(i * 11.7) * 2.1;
-        const tw = 0.35 + 0.65 * Math.abs(Math.sin(globalT * (1.2 + seededRandom(i) * 2) + i));
+        const sy = seededRandom(i * 7.3) * h * 0.62;
+        const r = 0.8 + seededRandom(i * 11.7) * 2.0;
+        const tw = 0.32 + 0.68 * Math.abs(Math.sin(globalT * (1.2 + seededRandom(i) * 2) + i));
         c.fillStyle = `rgba(255, 255, 255, ${tw.toFixed(2)})`;
         c.beginPath();
         c.arc(sx, sy, r, 0, Math.PI * 2);
         c.fill();
       }
-    } else if (theme === 'neon_grid') {
+    }
+
+    if (theme === 'neon_grid') {
       const horizonY = h * 0.62;
       c.strokeStyle = 'rgba(56, 189, 248, 0.28)';
       c.lineWidth = Math.max(1.5, w * 0.0025);
@@ -176,51 +596,36 @@
         c.lineTo(w / 2 + i * w * 0.32, h + 60);
         c.stroke();
       }
-      const hGlow = c.createRadialGradient(w / 2, horizonY, 10, w / 2, horizonY, w * 0.65);
-      hGlow.addColorStop(0, 'rgba(236, 72, 153, 0.35)');
-      hGlow.addColorStop(1, 'rgba(236, 72, 153, 0)');
-      c.fillStyle = hGlow;
-      c.fillRect(0, horizonY - w * 0.5, w, w);
     } else if (theme === 'aurora_dark') {
       for (let band = 0; band < 3; band++) {
         c.beginPath();
-        const baseY = h * (0.28 + band * 0.14);
+        const baseY = h * (0.26 + band * 0.12);
         c.moveTo(0, baseY);
         for (let x = 0; x <= w; x += w / 16) {
-          const y = baseY + Math.sin(x * 0.008 + globalT * (0.8 + band * 0.3) + band * 2) * (h * 0.055);
+          const y = baseY + Math.sin(x * 0.008 + globalT * (0.8 + band * 0.3) + band * 2) * (h * 0.05);
           c.lineTo(x, y);
         }
         c.lineTo(w, h);
         c.lineTo(0, h);
         c.closePath();
-        c.fillStyle = band === 0 ? 'rgba(34, 211, 238, 0.11)' : band === 1 ? 'rgba(129, 140, 248, 0.10)' : 'rgba(52, 211, 153, 0.08)';
+        c.fillStyle = band === 0 ? 'rgba(34, 211, 238, 0.10)' : band === 1 ? 'rgba(129, 140, 248, 0.09)' : 'rgba(52, 211, 153, 0.07)';
         c.fill();
       }
     }
 
-    if (motif === 'moon') {
-      const mx = w * 0.5;
-      const my = h * 0.24 + Math.sin(globalT * 0.7) * (h * 0.008);
-      const mr = w * 0.14;
-      const glow = c.createRadialGradient(mx, my, mr * 0.4, mx, my, mr * 3.1);
-      glow.addColorStop(0, 'rgba(254, 243, 199, 0.55)');
-      glow.addColorStop(0.4, 'rgba(251, 191, 36, 0.14)');
-      glow.addColorStop(1, 'rgba(251, 191, 36, 0)');
-      c.fillStyle = glow;
-      c.beginPath();
-      c.arc(mx, my, mr * 3.1, 0, Math.PI * 2);
-      c.fill();
-
-      c.fillStyle = '#fef3c7';
-      c.beginPath();
-      c.arc(mx, my, mr, 0, Math.PI * 2);
-      c.fill();
-
-      c.fillStyle = 'rgba(217, 119, 6, 0.14)';
-      c.beginPath();
-      c.arc(mx - mr * 0.28, my - mr * 0.15, mr * 0.22, 0, Math.PI * 2);
-      c.arc(mx + mr * 0.25, my + mr * 0.22, mr * 0.16, 0, Math.PI * 2);
-      c.fill();
+    // Story Character Motifs & Standard Motifs
+    if (motif === 'open_door_wait') {
+      drawStoryOpenDoorWait(c, w, h, p, globalT);
+    } else if (motif === 'two_apart') {
+      drawStoryTwoApart(c, w, h, p, globalT);
+    } else if (motif === 'souls_merge') {
+      drawStorySoulsMerge(c, w, h, p, globalT);
+    } else if (motif === 'lone_traveler') {
+      drawStoryLoneTraveler(c, w, h, p, globalT);
+    } else if (motif === 'rain_window') {
+      drawStoryRainWindow(c, w, h, p, globalT);
+    } else if (motif === 'moon') {
+      drawGlowingMoon(c, w, h, w * 0.5, h * 0.24 + Math.sin(globalT * 0.7) * (h * 0.008), w * 0.13, globalT);
     } else if (motif === 'rings') {
       const cx = w / 2;
       const cy = h * 0.34;
@@ -290,7 +695,7 @@
     const pType = overlays.particles || 'none';
 
     if (pType === 'petals') {
-      const count = 28;
+      const count = 30;
       for (let i = 0; i < count; i++) {
         const r1 = seededRandom(i * 17.13);
         const r2 = seededRandom(i * 31.41);
@@ -298,12 +703,12 @@
         const x = ((r1 * w) + Math.sin(globalT * (0.9 + r3) + i) * (w * 0.08) + w) % w;
         const y = ((r2 * h) + globalT * (75 + r3 * 65)) % (h + 40) - 20;
         const rot = globalT * (1.2 + r3 * 1.6) + i;
-        const rx = w * (0.011 + r3 * 0.009);
+        const rx = w * (0.010 + r3 * 0.008);
         const ry = rx * 0.55;
         c.save();
         c.translate(x, y);
         c.rotate(rot);
-        c.fillStyle = i % 2 === 0 ? 'rgba(244, 63, 94, 0.72)' : 'rgba(251, 113, 133, 0.65)';
+        c.fillStyle = i % 2 === 0 ? 'rgba(244, 63, 94, 0.75)' : 'rgba(251, 113, 133, 0.65)';
         c.beginPath();
         c.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
         c.fill();
@@ -352,15 +757,15 @@
     }
 
     if (overlays.vignette) {
-      const vig = c.createRadialGradient(w / 2, h / 2, w * 0.24, w / 2, h / 2, h * 0.72);
+      const vig = c.createRadialGradient(w / 2, h / 2, w * 0.26, w / 2, h / 2, h * 0.72);
       vig.addColorStop(0, 'rgba(0,0,0,0)');
-      vig.addColorStop(1, 'rgba(0,0,0,0.64)');
+      vig.addColorStop(1, 'rgba(0,0,0,0.62)');
       c.fillStyle = vig;
       c.fillRect(0, 0, w, h);
     }
 
     if (overlays.grain) {
-      c.fillStyle = 'rgba(255,255,255,0.028)';
+      c.fillStyle = 'rgba(255,255,255,0.025)';
       for (let y = 0; y < h; y += 6) {
         c.fillRect(0, y, w, 1);
       }
@@ -383,51 +788,82 @@
 
     if (scene.hookBadge && scene.hookBadge.trim()) {
       const badgeText = scene.hookBadge.trim();
-      const bFontSize = Math.round(w * 0.035);
+      const bFontSize = Math.round(w * 0.036);
       c.save();
-      c.font = `800 ${bFontSize}px ${fontFamily}`;
+      c.font = `700 ${bFontSize}px ${fontFamily}`;
       const tw = c.measureText(badgeText).width;
-      const padX = w * 0.045;
-      const padY = h * 0.012;
-      const bw = tw + padX * 2;
-      const bh = bFontSize + padY * 2;
-      const bx = (w - bw) / 2;
-      const by = h * 0.105;
+      const by = h * 0.075;
 
-      c.fillStyle = 'rgba(7,9,15,0.62)';
-      drawRoundedRect(c, bx, by, bw, bh, bh / 2);
-      c.fill();
+      // Elegant side lines + title (like poetic Shayari reels)
+      const lineLen = w * 0.08;
       c.strokeStyle = accent;
-      c.lineWidth = Math.max(2, w * 0.003);
+      c.globalAlpha = 0.65;
+      c.lineWidth = 2;
+      c.beginPath();
+      c.moveTo(w / 2 - tw / 2 - lineLen - 14, by);
+      c.lineTo(w / 2 - tw / 2 - 14, by);
+      c.moveTo(w / 2 + tw / 2 + 14, by);
+      c.lineTo(w / 2 + tw / 2 + lineLen + 14, by);
       c.stroke();
 
+      c.globalAlpha = 1;
       c.fillStyle = accent;
       c.textAlign = 'center';
       c.textBaseline = 'middle';
-      c.fillText(badgeText, w / 2, by + bh / 2 + 1);
+      c.fillText(badgeText, w / 2, by);
       c.restore();
     }
 
     const rawText = (scene.text || '').trim();
     if (rawText) {
       const style = scene.captionStyle || 'karaoke';
-      const pos = scene.captionPosition || 'center';
-      const baseY = pos === 'top' ? h * 0.28 : pos === 'bottom' ? h * 0.74 : h * 0.54;
+      const pos = scene.captionPosition || 'bottom';
+      const baseY = pos === 'top' ? h * 0.28 : pos === 'bottom' ? h * 0.79 : h * 0.54;
 
       const allWords = rawText.split(/\s+/);
-      const fontSize = Math.round(w * (style === 'bold_pop' ? 0.078 : 0.06));
-      const lineHeight = fontSize * 1.38;
-      const maxWidth = w * 0.84;
+      const fontSize = Math.round(w * (style === 'bold_pop' ? 0.076 : style === 'shayari_card' ? 0.048 : 0.058));
+      const lineHeight = fontSize * 1.42;
+      const maxWidth = w * 0.78;
 
       c.save();
-      c.font = `800 ${fontSize}px ${fontFamily}`;
+      c.font = `700 ${fontSize}px ${fontFamily}`;
       c.textBaseline = 'middle';
-      if (glowOn) {
+      if (glowOn && style !== 'shayari_card') {
         c.shadowColor = accent;
-        c.shadowBlur = 22;
+        c.shadowBlur = 20;
       }
 
-      if (style === 'bold_pop') {
+      if (style === 'shayari_card') {
+        const alpha = Math.min(1, p / 0.22);
+        const lines = wrapWords(c, allWords, maxWidth);
+        const totalH = lines.length * lineHeight;
+        const padX = w * 0.06;
+        const padY = h * 0.022;
+        let maxLineW = 0;
+        lines.forEach((line) => {
+          maxLineW = Math.max(maxLineW, c.measureText(line.map(x => x.word).join(' ')).width);
+        });
+        const boxW = Math.min(w * 0.88, maxLineW + padX * 2);
+        const boxH = totalH + padY * 2;
+        const boxX = (w - boxW) / 2;
+        const boxY = baseY - boxH / 2;
+
+        c.globalAlpha = alpha;
+        c.fillStyle = 'rgba(7, 9, 16, 0.78)';
+        drawRoundedRect(c, boxX, boxY, boxW, boxH, 18);
+        c.fill();
+        c.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+        c.lineWidth = 2;
+        c.stroke();
+
+        c.textAlign = 'center';
+        c.fillStyle = textColor;
+        lines.forEach((line, li) => {
+          const lineStr = line.map(x => x.word).join(' ');
+          const ly = boxY + padY + li * lineHeight + lineHeight / 2;
+          c.fillText(lineStr, w / 2, ly);
+        });
+      } else if (style === 'bold_pop') {
         const chunkSize = 3;
         const chunks = [];
         for (let i = 0; i < allWords.length; i += chunkSize) {
@@ -446,10 +882,6 @@
         c.lineWidth = Math.max(6, fontSize * 0.16);
         c.strokeStyle = 'rgba(0,0,0,0.88)';
         c.lineJoin = 'round';
-        if (!glowOn) {
-          c.shadowColor = 'rgba(0,0,0,0.75)';
-          c.shadowBlur = 16;
-        }
 
         lines.forEach((line, li) => {
           const lineStr = line.map(x => x.word).join(' ');
@@ -482,10 +914,6 @@
         const totalH = lines.length * lineHeight;
         c.globalAlpha = alpha;
         c.textAlign = 'center';
-        if (!glowOn) {
-          c.shadowColor = 'rgba(0,0,0,0.85)';
-          c.shadowBlur = 18;
-        }
         c.lineWidth = Math.max(3, fontSize * 0.08);
         c.strokeStyle = 'rgba(0,0,0,0.65)';
         c.lineJoin = 'round';
@@ -544,10 +972,10 @@
     if (meta.watermark && meta.watermark.trim()) {
       c.save();
       c.font = `700 ${Math.round(w * 0.031)}px ${fontFamily}`;
-      c.fillStyle = 'rgba(255,255,255,0.48)';
+      c.fillStyle = 'rgba(255,255,255,0.42)';
       c.textAlign = 'center';
       c.textBaseline = 'bottom';
-      c.fillText(meta.watermark.trim(), w / 2, h - h * 0.035);
+      c.fillText(meta.watermark.trim(), w / 2, h - h * 0.03);
       c.restore();
     }
   }
