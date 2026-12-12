@@ -1,15 +1,15 @@
-const CACHE_NAME = 'anru-motion-v1';
+const CACHE_NAME = 'anru-motion-v2';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './css/style.css',
-  './js/zip.js',
-  './js/engine.js',
-  './js/exporter.js',
-  './js/app.js',
-  './assets/icon-192.png',
-  './assets/icon-512.png'
+  './style.css',
+  './zip.js',
+  './engine.js',
+  './exporter.js',
+  './app.js',
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
