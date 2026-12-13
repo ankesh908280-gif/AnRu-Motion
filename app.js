@@ -1,16 +1,13 @@
 (function (global) {
   'use strict';
 
-  const AUTOSAVE_KEY = 'anru_motion_pro_v45_autosave';
+  const AUTOSAVE_KEY = 'anru_motion_pro_v50_autosave';
 
-  // =========================================================================
-  // 3 BUILT-IN SHOWCASE PRESETS (Toon Mehfil, Dark Psychology, Cinema 16:9)
-  // =========================================================================
   const PRESETS = {
     toon_sabr: {
-      title: 'Sabr Ka Phal — Toon 2D',
+      title: 'Sabr Ka Phal',
       aspect: '9:16',
-      brandHandle: '@anru.dev',
+      brandHandle: '@anru.mehfil',
       accentColor: '#fbbf24',
       captionStyle: 'top_highlight',
       effects: { particles: 'dust', vignette: true, grain: false, glowCaptions: true, progressBar: true },
@@ -62,28 +59,12 @@
             kit.drawTreeWithFruit(ctx, w * 0.76, h * 0.79, w / 540, t, p < 0.45);
             const thiefX = p < 0.45 ? w * (0.95 - (p / 0.45) * 0.30) : w * (0.65 + ((p - 0.45) / 0.55) * 0.45);
             kit.drawToonChar(ctx, {
-              x: thiefX,
-              y: h * 0.81,
-              scale: w / 480,
-              facing: p < 0.45 ? -1 : 1,
-              t,
-              walkPhase: t * 11,
-              shirt: '#dc2626',
-              pants: '#1e293b',
-              scarf: 'none',
-              expr: 'happy',
-              armPose: 'reach'
+              x: thiefX, y: h * 0.81, scale: w / 480, facing: p < 0.45 ? -1 : 1,
+              t, walkPhase: t * 11, shirt: '#dc2626', pants: '#1e293b', scarf: 'none', expr: 'happy', armPose: 'reach'
             });
             kit.drawToonChar(ctx, {
-              x: w * 0.30,
-              y: h * 0.81,
-              scale: w / 460,
-              facing: 1,
-              t,
-              shirt: '#1d4ed8',
-              scarf: '#facc15',
-              expr: p > 0.35 ? 'shocked' : 'neutral',
-              armPose: p > 0.35 ? 'reach' : 'idle'
+              x: w * 0.30, y: h * 0.81, scale: w / 460, facing: 1, t,
+              shirt: '#1d4ed8', scarf: '#facc15', expr: p > 0.35 ? 'shocked' : 'neutral', armPose: p > 0.35 ? 'reach' : 'idle'
             });
           `
         },
@@ -103,15 +84,8 @@
             kit.drawCloudCluster(ctx, w * (0.82 - p * 0.22), h * 0.39, w / 560, '#130e24');
             kit.drawSkyline(ctx, w, h, h * 0.80, '#141026', true);
             kit.drawToonChar(ctx, {
-              x: w * 0.5,
-              y: h * 0.82,
-              scale: w / 440,
-              facing: 1,
-              t,
-              shirt: '#1d4ed8',
-              scarf: '#facc15',
-              expr: 'neutral',
-              armPose: 'idle'
+              x: w * 0.5, y: h * 0.82, scale: w / 440, facing: 1, t,
+              shirt: '#1d4ed8', scarf: '#facc15', expr: 'neutral', armPose: 'idle'
             });
           `
         }
@@ -121,7 +95,7 @@
     psych_hack: {
       title: 'Dark Psychology — 3 Signs',
       aspect: '9:16',
-      brandHandle: '@THOUGHTHACK',
+      brandHandle: '@anru.mehfil',
       accentColor: '#f97316',
       captionStyle: 'top_highlight',
       effects: { particles: 'none', vignette: true, grain: true, glowCaptions: true, progressBar: true },
@@ -139,14 +113,8 @@
             kit.drawSky(ctx, w, h, '#040406', '#0b0b10', '#030305');
             kit.drawEye(ctx, w * 0.5, h * 0.35, w * 0.19, t, '#f97316');
             kit.drawPsychChar(ctx, {
-              x: w * 0.5,
-              y: h * 0.84,
-              scale: w / 430,
-              color: '#cbd5e1',
-              glow: 'rgba(249, 115, 22, 0.35)',
-              pose: 'crossed_arms',
-              expr: 'skeptic',
-              t
+              x: w * 0.5, y: h * 0.84, scale: w / 430, color: '#cbd5e1',
+              glow: 'rgba(249, 115, 22, 0.35)', pose: 'crossed_arms', expr: 'skeptic', t
             });
           `
         },
@@ -162,14 +130,8 @@
           customDraw: `
             kit.drawSky(ctx, w, h, '#050508', '#110d14', '#040406');
             kit.drawPsychChar(ctx, {
-              x: w * 0.44,
-              y: h * 0.84,
-              scale: w / 420,
-              color: '#f8fafc',
-              glow: 'rgba(255, 255, 255, 0.35)',
-              pose: 'guilt_head',
-              expr: 'guilt',
-              t
+              x: w * 0.44, y: h * 0.84, scale: w / 420, color: '#f8fafc',
+              glow: 'rgba(255, 255, 255, 0.35)', pose: 'guilt_head', expr: 'guilt', t
             });
             if (p > 0.15) {
               kit.drawBubble(ctx, w * 0.68, h * 0.44, 'Did they notice?', Math.max(0.4, p), '#f97316', true);
@@ -188,15 +150,10 @@
           customDraw: `
             kit.drawSky(ctx, w, h, '#050507', '#0e0e16', '#040406');
             kit.drawPhoneUI(ctx, {
-              x: w * 0.16,
-              y: h * 0.34,
-              w: w * 0.68,
-              h: h * 0.48,
-              p: Math.max(0.4, p),
-              title: 'INSTAGRAM DIRECT',
+              x: w * 0.16, y: h * 0.34, w: w * 0.68, h: h * 0.48,
+              p: Math.max(0.4, p), title: 'INSTAGRAM DIRECT',
               rows: ['We need to talk...', 'Seen 2h ago', 'Typing...', 'Blocked'],
-              highlightIdx: 1,
-              accent: '#f97316'
+              highlightIdx: 1, accent: '#f97316'
             });
           `
         },
@@ -221,9 +178,9 @@
     },
 
     shayari_cinema: {
-      title: 'Moonlit Shayari — 16:9 Cinema',
+      title: 'Moonlit Shayari — 16:9',
       aspect: '16:9',
-      brandHandle: '@anru.dev',
+      brandHandle: '@anru.mehfil',
       accentColor: '#fb7185',
       captionStyle: 'shayari_card',
       effects: { particles: 'petals', vignette: true, grain: false, glowCaptions: true, progressBar: true },
@@ -280,7 +237,7 @@
   }
 
   // =========================================================================
-  // CORE STATE + UNDO/REDO + AUTOSAVE + OBJECT URL REGISTRY
+  // CORE CONTROLLER
   // =========================================================================
   const canvas = document.getElementById('previewCanvas');
   const fsCanvas = document.getElementById('fsCanvas');
@@ -289,20 +246,18 @@
 
   let project = loadInitialProject();
   let selectedIdx = 0;
-  let exportQuality = '720p';
   let isFullscreen = false;
+  let lastExported = null;
 
-  // Undo / Redo stack (max 20)
   const undoStack = [];
   const redoStack = [];
   let saveTimer = null;
+  let redrawRaf = null;
 
-  // Track Object URLs so we revoke them and prevent mobile RAM buildup
   const sceneImgUrls = {};
   let voiceUrl = null;
   let bgmUrl = null;
 
-  // 2-Track Audio State
   let voiceArrayBuffer = null;
   let voiceAudioEl = null;
   let voiceDuration = 0;
@@ -335,9 +290,17 @@
         localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(project));
         if (lbl) lbl.textContent = 'Saved';
       } catch (_) {
-        if (lbl) lbl.textContent = 'Local full';
+        if (lbl) lbl.textContent = 'Ready';
       }
     }, 350);
+  }
+
+  function scheduleRedraw() {
+    if (redrawRaf) return;
+    redrawRaf = requestAnimationFrame(() => {
+      redrawRaf = null;
+      engine.renderFrame(engine.currentTime);
+    });
   }
 
   function pushHistory() {
@@ -351,6 +314,20 @@
   function updateHistoryButtons() {
     document.getElementById('undoBtn').disabled = undoStack.length === 0;
     document.getElementById('redoBtn').disabled = redoStack.length === 0;
+  }
+
+  function updateAudioMiniBadge() {
+    const b = document.getElementById('audioMiniBadge');
+    const parts = [];
+    if (voiceArrayBuffer) parts.push('Voice');
+    if (bgmArrayBuffer) parts.push('BGM');
+    if (parts.length) {
+      b.textContent = parts.join(' + ');
+      b.classList.add('loaded');
+      b.style.display = 'inline-block';
+    } else {
+      b.style.display = 'none';
+    }
   }
 
   let toastTimer = null;
@@ -387,7 +364,6 @@
     }
   }
 
-  // DOM References
   const playIcon = document.getElementById('playIcon');
   const pauseIcon = document.getElementById('pauseIcon');
   const scrubber = document.getElementById('scrubber');
@@ -395,8 +371,8 @@
   const fsScrubber = document.getElementById('fsScrubber');
   const fsTimeLabel = document.getElementById('fsTimeLabel');
   const sceneStrip = document.getElementById('sceneStrip');
+  const sceneCounterBadge = document.getElementById('sceneCounterBadge');
   const aspectToggleBtn = document.getElementById('aspectToggleBtn');
-  const qualityToggleBtn = document.getElementById('qualityToggleBtn');
 
   function mirrorToFullscreen() {
     if (!isFullscreen) return;
@@ -404,11 +380,9 @@
       fsCanvas.width = canvas.width;
       fsCanvas.height = canvas.height;
     }
-    const fctx = fsCanvas.getContext('2d');
-    fctx.drawImage(canvas, 0, 0);
+    fsCanvas.getContext('2d').drawImage(canvas, 0, 0);
   }
 
-  // Wrap renderFrame to mirror cleanly when Fullscreen Modal is open
   const origRenderFrame = engine.renderFrame.bind(engine);
   engine.renderFrame = function (t, targetCanvas) {
     origRenderFrame(t, targetCanvas);
@@ -421,7 +395,6 @@
     syncAudioPlayback(playing);
   };
 
-  // Auto-sync selectedIdx with playhead so Timeline + Editor NEVER desync!
   engine.onTimeUpdate = (cur, tot) => {
     const val = tot > 0 ? Math.round((cur / tot) * 1000) : 0;
     scrubber.value = val;
@@ -448,6 +421,7 @@
 
   function renderTimeline(scrollActiveIntoView) {
     sceneStrip.innerHTML = '';
+    sceneCounterBadge.textContent = `${selectedIdx + 1} / ${project.scenes.length}`;
     project.scenes.forEach((sc, idx) => {
       const btn = document.createElement('button');
       btn.className = 'scene-pill' + (idx === selectedIdx ? ' active' : '');
@@ -459,7 +433,7 @@
           <span>#${idx + 1} ${tag}</span>
           <span>${Number(sc.duration || 3).toFixed(1)}s</span>
         </div>
-        <div class="scene-pill-text">${(sc.caption || 'Untitled').replace(/</g, '&lt;')}</div>
+        <div class="scene-pill-text">${(sc.caption || 'Scene ' + (idx + 1)).replace(/</g, '&lt;')}</div>
       `;
       btn.addEventListener('click', () => {
         selectedIdx = idx;
@@ -527,7 +501,6 @@
   // =========================================================================
   // EVENTS
   // =========================================================================
-  // Undo / Redo
   document.getElementById('undoBtn').addEventListener('click', () => {
     if (!undoStack.length) return;
     redoStack.push({ project: clone(project), selectedIdx });
@@ -554,7 +527,6 @@
     showToast('Redo');
   });
 
-  // Tabs
   document.querySelectorAll('.tab-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -567,7 +539,6 @@
     });
   });
 
-  // Preset Switcher
   document.querySelectorAll('.preset-chip').forEach((chip) => {
     chip.addEventListener('click', () => {
       const key = chip.dataset.preset;
@@ -583,7 +554,6 @@
     });
   });
 
-  // Top Bar Toggles
   aspectToggleBtn.addEventListener('click', () => {
     pushHistory();
     project.aspect = project.aspect === '9:16' ? '16:9' : '9:16';
@@ -591,13 +561,6 @@
     showToast('Aspect: ' + project.aspect);
   });
 
-  qualityToggleBtn.addEventListener('click', () => {
-    exportQuality = exportQuality === '720p' ? '1080p' : '720p';
-    qualityToggleBtn.textContent = exportQuality;
-    showToast('Export Quality: ' + exportQuality);
-  });
-
-  // Playback & Scrubber
   function togglePlay() {
     if (engine.isPlaying) engine.pause();
     else engine.play();
@@ -613,7 +576,6 @@
   scrubber.addEventListener('input', (e) => handleScrub(e.target.value));
   fsScrubber.addEventListener('input', (e) => handleScrub(e.target.value));
 
-  // Fullscreen Preview Modal
   const fsModal = document.getElementById('fsModal');
   document.getElementById('fsPreviewBtn').addEventListener('click', () => {
     isFullscreen = true;
@@ -637,8 +599,8 @@
       transition: 'crossfade',
       captionStyle: project.captionStyle || 'top_highlight',
       bgStyle: 'toon_night',
-      caption: 'New scene caption',
-      highlightWords: ['scene']
+      caption: '',
+      highlightWords: []
     });
     selectedIdx = project.scenes.length - 1;
     refreshAll(false);
@@ -655,7 +617,7 @@
     selectedIdx--;
     refreshAll(false);
     engine.seek(getSceneStartTime(selectedIdx) + 0.05);
-    showToast('Moved scene left');
+    showToast('Moved left');
   });
 
   document.getElementById('moveRightBtn').addEventListener('click', () => {
@@ -667,13 +629,13 @@
     selectedIdx++;
     refreshAll(false);
     engine.seek(getSceneStartTime(selectedIdx) + 0.05);
-    showToast('Moved scene right');
+    showToast('Moved right');
   });
 
   let typingTimer = null;
   function onSceneTextChange(fn) {
     fn();
-    engine.renderFrame(engine.currentTime);
+    scheduleRedraw();
     renderTimeline(false);
     clearTimeout(typingTimer);
     typingTimer = setTimeout(() => scheduleAutosave(), 300);
@@ -699,29 +661,29 @@
   document.getElementById('sceneTransition').addEventListener('change', (e) => {
     pushHistory();
     project.scenes[selectedIdx].transition = e.target.value;
-    engine.renderFrame(engine.currentTime);
+    scheduleRedraw();
   });
   document.getElementById('sceneCaptionStyle').addEventListener('change', (e) => {
     pushHistory();
     project.scenes[selectedIdx].captionStyle = e.target.value;
-    engine.renderFrame(engine.currentTime);
+    scheduleRedraw();
   });
   document.getElementById('sceneBgStyle').addEventListener('change', (e) => {
     pushHistory();
     project.scenes[selectedIdx].bgStyle = e.target.value;
-    engine.renderFrame(engine.currentTime);
+    scheduleRedraw();
   });
   document.getElementById('sceneMotion').addEventListener('change', (e) => {
     pushHistory();
     project.scenes[selectedIdx].motion = e.target.value;
-    engine.renderFrame(engine.currentTime);
+    scheduleRedraw();
   });
 
   document.getElementById('applyCustomDrawBtn').addEventListener('click', () => {
     pushHistory();
     project.scenes[selectedIdx].customDraw = document.getElementById('sceneCustomDraw').value;
     engine.compiledCache.clear();
-    engine.renderFrame(engine.currentTime);
+    scheduleRedraw();
     renderTimeline(false);
     showToast('2D script applied');
   });
@@ -730,9 +692,9 @@
     pushHistory();
     project.scenes[selectedIdx].customDraw = '';
     document.getElementById('sceneCustomDraw').value = '';
-    engine.renderFrame(engine.currentTime);
+    scheduleRedraw();
     renderTimeline(false);
-    showToast('2D script cleared');
+    showToast('Script cleared');
   });
 
   document.getElementById('dupSceneBtn').addEventListener('click', () => {
@@ -762,7 +724,7 @@
     showToast('Scene deleted');
   });
 
-  // Scene Photo Upload (with revokeObjectURL memory hygiene)
+  // Scene Photo
   const sceneImgInput = document.getElementById('sceneImgInput');
   document.getElementById('uploadSceneImgBtn').addEventListener('click', () => sceneImgInput.click());
   sceneImgInput.addEventListener('change', (e) => {
@@ -778,9 +740,9 @@
       engine.images[sc.id] = img;
       sc.customDraw = '';
       document.getElementById('sceneCustomDraw').value = '';
-      engine.renderFrame(engine.currentTime);
+      scheduleRedraw();
       renderTimeline(false);
-      showToast('Photo attached to #' + (selectedIdx + 1));
+      showToast('Photo attached');
     };
     img.src = url;
     sceneImgInput.value = '';
@@ -793,12 +755,12 @@
       delete sceneImgUrls[sc.id];
     }
     delete engine.images[sc.id];
-    engine.renderFrame(engine.currentTime);
+    scheduleRedraw();
     renderTimeline(false);
     showToast('Photo removed');
   });
 
-  // 2-Track Audio: Voiceover
+  // 2-Track Audio
   const voiceInput = document.getElementById('voiceInput');
   document.getElementById('uploadVoiceBtn').addEventListener('click', () => voiceInput.click());
   async function loadVoiceFromBuffer(buf, name) {
@@ -817,13 +779,14 @@
     const st = document.getElementById('voiceStatus');
     st.textContent = `${name.slice(0, 14)} (${voiceDuration.toFixed(1)}s)`;
     st.classList.add('loaded');
-    showToast('Voiceover loaded');
+    updateAudioMiniBadge();
   }
 
   voiceInput.addEventListener('change', async (e) => {
     const f = e.target.files[0];
     if (!f) return;
     await loadVoiceFromBuffer(await f.arrayBuffer(), f.name);
+    showToast('Voiceover loaded');
     voiceInput.value = '';
   });
 
@@ -848,6 +811,7 @@
     const st = document.getElementById('voiceStatus');
     st.textContent = 'No audio';
     st.classList.remove('loaded');
+    updateAudioMiniBadge();
     showToast('Voiceover cleared');
   });
 
@@ -858,7 +822,6 @@
     if (voiceAudioEl) voiceAudioEl.volume = Math.min(1, voiceVolume);
   });
 
-  // 2-Track Audio: BGM
   const bgmInput = document.getElementById('bgmInput');
   document.getElementById('uploadBgmBtn').addEventListener('click', () => bgmInput.click());
   async function loadBgmFromBuffer(buf, name) {
@@ -871,13 +834,14 @@
     const st = document.getElementById('bgmStatus');
     st.textContent = name.slice(0, 16);
     st.classList.add('loaded');
-    showToast('BGM loaded');
+    updateAudioMiniBadge();
   }
 
   bgmInput.addEventListener('change', async (e) => {
     const f = e.target.files[0];
     if (!f) return;
     await loadBgmFromBuffer(await f.arrayBuffer(), f.name);
+    showToast('BGM loaded');
     bgmInput.value = '';
   });
 
@@ -889,6 +853,7 @@
     const st = document.getElementById('bgmStatus');
     st.textContent = 'No BGM';
     st.classList.remove('loaded');
+    updateAudioMiniBadge();
     showToast('BGM cleared');
   });
 
@@ -904,7 +869,7 @@
     if (bgmAudioEl) bgmAudioEl.loop = bgmLoop;
   });
 
-  // Effects Controls
+  // Effects
   ['fxParticles', 'fxVignette', 'fxGrain', 'fxGlow', 'fxProgress'].forEach((id) => {
     document.getElementById(id).addEventListener('change', () => {
       pushHistory();
@@ -915,18 +880,18 @@
         glowCaptions: document.getElementById('fxGlow').checked,
         progressBar: document.getElementById('fxProgress').checked
       };
-      engine.renderFrame(engine.currentTime);
+      scheduleRedraw();
     });
   });
 
-  // Brand Controls + Color Swatches
+  // Brand
   document.getElementById('brandTitleInput').addEventListener('input', (e) => {
     project.title = e.target.value;
     scheduleAutosave();
   });
   document.getElementById('brandHandleInput').addEventListener('input', (e) => {
     project.brandHandle = e.target.value;
-    engine.renderFrame(engine.currentTime);
+    scheduleRedraw();
     scheduleAutosave();
   });
   document.getElementById('brandAspectSelect').addEventListener('change', (e) => {
@@ -939,13 +904,13 @@
       pushHistory();
       project.accentColor = sw.dataset.color;
       syncAccentSwatches(project.accentColor);
-      engine.renderFrame(engine.currentTime);
+      scheduleRedraw();
     });
   });
   document.getElementById('brandAccentPicker').addEventListener('input', (e) => {
     project.accentColor = e.target.value;
     syncAccentSwatches(project.accentColor);
-    engine.renderFrame(engine.currentTime);
+    scheduleRedraw();
     scheduleAutosave();
   });
 
@@ -955,10 +920,10 @@
     project = clone(PRESETS.toon_sabr);
     selectedIdx = 0;
     refreshAll(true);
-    showToast('Project reset to default');
+    showToast('Project reset');
   });
 
-  // JSON Import / Copy / Format
+  // JSON
   document.getElementById('applyJsonBtn').addEventListener('click', () => {
     try {
       const parsed = JSON.parse(document.getElementById('jsonCodeArea').value);
@@ -971,7 +936,7 @@
       selectedIdx = 0;
       engine.compiledCache.clear();
       refreshAll(true);
-      showToast('Project JSON applied');
+      showToast('JSON applied');
     } catch (err) {
       showToast('Invalid JSON: ' + err.message);
     }
@@ -995,7 +960,7 @@
     }
   });
 
-  // Complete Project .ZIP Round-Trip (JSON + Scene Photos + Voiceover + BGM)
+  // 1-Tap Project .ZIP Import (from Topbar OR Code/ZIP Tab)
   async function imageToPngBytes(img) {
     const c = document.createElement('canvas');
     c.width = img.naturalWidth || img.width;
@@ -1007,9 +972,12 @@
 
   const zipInput = document.getElementById('zipInput');
   document.getElementById('importZipBtn').addEventListener('click', () => zipInput.click());
+  document.getElementById('quickZipBtn').addEventListener('click', () => zipInput.click());
+
   zipInput.addEventListener('change', async (e) => {
     const file = e.target.files[0];
     if (!file) return;
+    showToast('Loading project ZIP...');
     try {
       const rawFiles = await global.AnRuZip.unzip(await file.arrayBuffer());
       const files = Array.isArray(rawFiles)
@@ -1044,7 +1012,7 @@
         }
       }
       refreshAll(true);
-      showToast('Project ZIP imported');
+      showToast(`Imported ${project.scenes.length} scenes!`);
     } catch (err) {
       showToast('ZIP Import failed: ' + err.message);
     }
@@ -1059,8 +1027,7 @@
       for (const sc of project.scenes) {
         const img = engine.images[sc.id];
         if (img && img.complete && img.naturalWidth > 0) {
-          const pngBytes = await imageToPngBytes(img);
-          entries.push({ name: `${sc.id}.png`, data: pngBytes });
+          entries.push({ name: `${sc.id}.png`, data: await imageToPngBytes(img) });
         }
       }
       if (voiceArrayBuffer) entries.push({ name: 'voiceover.mp3', data: new Uint8Array(voiceArrayBuffer) });
@@ -1078,18 +1045,52 @@
     }
   });
 
-  // HD Video Export
+  // =========================================================================
+  // PRO EXPORT SHEET (720p/1080p, MP4/WebM, Duration Patched, Share + Save)
+  // =========================================================================
   const exportModal = document.getElementById('exportModal');
+  const exportConfigView = document.getElementById('exportConfigView');
+  const exportProgressView = document.getElementById('exportProgressView');
+  const exportDoneView = document.getElementById('exportDoneView');
+  const exportMetaBadge = document.getElementById('exportMetaBadge');
   const exportProgressFill = document.getElementById('exportProgressFill');
   const exportStatusText = document.getElementById('exportStatusText');
+  const exportDoneText = document.getElementById('exportDoneText');
+  const shareVideoBtn = document.getElementById('shareVideoBtn');
 
-  document.getElementById('exportBtn').addEventListener('click', async () => {
+  function showExportStep(step) {
+    exportConfigView.style.display = step === 'config' ? 'flex' : 'none';
+    exportProgressView.style.display = step === 'progress' ? 'flex' : 'none';
+    exportDoneView.style.display = step === 'done' ? 'flex' : 'none';
+  }
+
+  document.getElementById('exportBtn').addEventListener('click', () => {
+    engine.pause();
+    const dur = engine.getTotalDuration().toFixed(1);
+    exportMetaBadge.textContent = `${project.aspect} • ${dur}s`;
+    showExportStep('config');
     exportModal.classList.add('open');
+  });
+
+  document.getElementById('closeExportBtn').addEventListener('click', () => {
+    exportModal.classList.remove('open');
+  });
+
+  document.getElementById('closeDoneBtn').addEventListener('click', () => {
+    exportModal.classList.remove('open');
+  });
+
+  document.getElementById('startExportBtn').addEventListener('click', async () => {
+    const quality = document.getElementById('exportQualitySelect').value;
+    const format = document.getElementById('exportFormatSelect').value;
+    showExportStep('progress');
     exportProgressFill.style.width = '0%';
-    exportStatusText.textContent = `Preparing ${project.aspect} ${exportQuality} export...`;
+    exportStatusText.textContent = `Exporting ${project.aspect} ${quality} ${format.toUpperCase()}...`;
+
     try {
       const res = await exporter.exportVideo({
-        quality: exportQuality,
+        quality,
+        format,
         fps: 30,
         voiceArrayBuffer,
         voiceVolume,
@@ -1102,21 +1103,47 @@
           exportStatusText.textContent = `Rendering ${pct}% (${cur.toFixed(1)}s / ${tot.toFixed(1)}s)`;
         }
       });
-      exportModal.classList.remove('open');
+
       if (res && res.blob) {
-        const url = URL.createObjectURL(res.blob);
-        const a = document.createElement('a');
-        a.href = url;
         const slug = (project.title || 'anru-video').toLowerCase().replace(/[^a-z0-9]+/g, '-');
-        a.download = `${slug}-${exportQuality}.${res.ext}`;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 5000);
-        showToast(`Exported ${exportQuality} .${res.ext}`);
+        const filename = `${slug}-${quality}.${res.ext}`;
+        lastExported = { blob: res.blob, filename, ext: res.ext };
+        exportDoneText.textContent = `Ready: ${filename} (${res.duration.toFixed(1)}s)`;
+        shareVideoBtn.style.display = (navigator.canShare && navigator.share) ? 'inline-flex' : 'none';
+        showExportStep('done');
+        triggerVideoDownload();
+      } else {
+        exportModal.classList.remove('open');
       }
     } catch (err) {
       exportModal.classList.remove('open');
       showToast('Export failed: ' + err.message);
     }
+  });
+
+  function triggerVideoDownload() {
+    if (!lastExported) return;
+    const url = URL.createObjectURL(lastExported.blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = lastExported.filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 6000);
+    showToast('Saved to downloads');
+  }
+
+  document.getElementById('downloadVideoBtn').addEventListener('click', triggerVideoDownload);
+
+  shareVideoBtn.addEventListener('click', async () => {
+    if (!lastExported) return;
+    try {
+      const file = new File([lastExported.blob], lastExported.filename, { type: lastExported.blob.type });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: project.title || 'AnRu Motion Video' });
+      } else {
+        triggerVideoDownload();
+      }
+    } catch (_) {}
   });
 
   document.getElementById('cancelExportBtn').addEventListener('click', () => {
@@ -1125,12 +1152,11 @@
     showToast('Export cancelled');
   });
 
-  // Register Service Worker (PWA Offline Support)
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 
-  // Boot
   updateHistoryButtons();
+  updateAudioMiniBadge();
   refreshAll(true);
 })(window);

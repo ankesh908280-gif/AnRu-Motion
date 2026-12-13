@@ -10,6 +10,8 @@
       this.ctxA = this.bufA.getContext('2d', { alpha: false });
       this.ctxB = this.bufB.getContext('2d', { alpha: false });
       this.compiledCache = new Map();
+      this.highlightCache = new WeakMap();
+      this.vignetteCache = new WeakMap();
       this.images = {};
       this.project = null;
       this.currentTime = 0;
@@ -43,6 +45,7 @@
 
     setProject(proj) {
       this.project = proj;
+      this.highlightCache = new WeakMap();
       this.resizeForPreview();
       this.renderFrame(this.currentTime);
     }
@@ -87,13 +90,38 @@
       }
     }
 
+    getHighlightSet(scene) {
+      const arr = Array.isArray(scene.highlightWords) ? scene.highlightWords : [];
+      const cached = this.highlightCache.get(scene);
+      const key = arr.join('|');
+      if (cached && cached.key === key) return cached.set;
+      const set = new Set(arr.map(s => String(s).toLowerCase().replace(/[.,!?;:'"()]/g, '')));
+      this.highlightCache.set(scene, { key, set });
+      return set;
+    }
+
+    getVignette(c, w, h) {
+      let map = this.vignetteCache.get(c);
+      if (!map) {
+        map = new Map();
+        this.vignetteCache.set(c, map);
+      }
+      const key = w + 'x' + h;
+      if (map.has(key)) return map.get(key);
+      const base = Math.min(w, h);
+      const g = c.createRadialGradient(w / 2, h / 2, base * 0.35, w / 2, h / 2, Math.max(w, h) * 0.75);
+      g.addColorStop(0, 'rgba(0,0,0,0)');
+      g.addColorStop(1, 'rgba(0,0,0,0.50)');
+      map.set(key, g);
+      return g;
+    }
+
     renderSceneBase(c, w, h, scene, p, t) {
       const kit = global.AnRuKit;
       c.save();
       c.fillStyle = '#09090b';
       c.fillRect(0, 0, w, h);
 
-      // 1. Custom 2D Script Engine (customDraw)
       if (scene.customDraw && scene.customDraw.trim()) {
         const fn = this.compileCustomDraw(scene.customDraw);
         if (typeof fn === 'function') {
@@ -109,12 +137,10 @@
         return;
       }
 
-      // 2. Uploaded / Attached Image with Ken Burns
       const img = this.images[scene.id];
       if (img && img.complete && img.naturalWidth > 0) {
         const motion = scene.motion || 'zoom_in';
-        let scale = 1.0;
-        let ox = 0, oy = 0;
+        let scale = 1.0, ox = 0, oy = 0;
         if (motion === 'zoom_in') scale = 1.0 + p * 0.14;
         else if (motion === 'zoom_out') scale = 1.14 - p * 0.14;
         else if (motion === 'pan_left') { scale = 1.14; ox = (0.5 - p) * w * 0.1; }
@@ -135,7 +161,6 @@
         return;
       }
 
-      // 3. Built-in Atmospheric Fallback Backdrop
       const style = scene.bgStyle || 'toon_night';
       if (style === 'dark_psych') {
         kit.drawSky(c, w, h, '#050507', '#0c0c12', '#040406');
@@ -164,7 +189,7 @@
       c.fillStyle = '#ef4444';
       c.font = `600 ${Math.round(Math.min(w, h) * 0.032)}px sans-serif`;
       c.textAlign = 'center';
-      c.fillText('Custom 2D Script Error', w / 2, h / 2 - 14);
+      c.fillText('2D Script Error', w / 2, h / 2 - 14);
       c.fillStyle = '#a1a1aa';
       c.font = `400 ${Math.round(Math.min(w, h) * 0.024)}px monospace`;
       c.fillText(String(msg).slice(0, 56), w / 2, h / 2 + 18);
@@ -175,7 +200,7 @@
       const kit = global.AnRuKit;
       c.save();
       if (type === 'petals') {
-        for (let i = 0; i < 24; i++) {
+        for (let i = 0; i < 22; i++) {
           const speed = 0.08 + kit.rand(i * 3.1) * 0.09;
           const py = ((t * speed + kit.rand(i * 5.7)) % 1.15 - 0.08) * h;
           const px = (kit.rand(i * 9.3) * w + Math.sin(t * 1.4 + i) * 35 + w) % w;
@@ -193,7 +218,7 @@
         c.strokeStyle = 'rgba(186, 230, 253, 0.35)';
         c.lineWidth = 1.5;
         c.beginPath();
-        for (let i = 0; i < 65; i++) {
+        for (let i = 0; i < 60; i++) {
           const rx = kit.rand(i * 4.1) * w;
           const ry = ((t * (1.2 + kit.rand(i) * 0.5) + kit.rand(i * 7.9)) % 1) * h;
           c.moveTo(rx, ry);
@@ -201,7 +226,7 @@
         }
         c.stroke();
       } else if (type === 'sparks') {
-        for (let i = 0; i < 30; i++) {
+        for (let i = 0; i < 28; i++) {
           const py = (1 - ((t * (0.12 + kit.rand(i) * 0.14) + kit.rand(i * 6.3)) % 1)) * h;
           const px = (kit.rand(i * 8.1) * w + Math.sin(t * 2.1 + i) * 22 + w) % w;
           const r = 1.4 + kit.rand(i * 3.7) * 2.2;
@@ -211,7 +236,7 @@
           c.fill();
         }
       } else if (type === 'snow') {
-        for (let i = 0; i < 42; i++) {
+        for (let i = 0; i < 38; i++) {
           const py = ((t * (0.06 + kit.rand(i) * 0.06) + kit.rand(i * 4.9)) % 1) * h;
           const px = (kit.rand(i * 2.7) * w + Math.sin(t + i) * 18 + w) % w;
           c.fillStyle = 'rgba(255,255,255,0.65)';
@@ -220,7 +245,7 @@
           c.fill();
         }
       } else if (type === 'dust') {
-        for (let i = 0; i < 34; i++) {
+        for (let i = 0; i < 30; i++) {
           const py = ((t * 0.03 + kit.rand(i * 3.3)) % 1) * h;
           const px = (kit.rand(i * 7.1) * w + Math.cos(t * 0.8 + i) * 24 + w) % w;
           const a = 0.2 + 0.45 * Math.abs(Math.sin(t + i));
@@ -230,7 +255,7 @@
           c.fill();
         }
       } else if (type === 'stars') {
-        kit.drawStars(c, w, h, t, 48);
+        kit.drawStars(c, w, h, t, 44);
       }
       c.restore();
     }
@@ -247,7 +272,7 @@
       const ph = fs * 1.9;
       const x = (w - pw) / 2;
       const y = h * 0.055;
-      c.fillStyle = 'rgba(15, 15, 22, 0.78)';
+      c.fillStyle = 'rgba(15, 15, 22, 0.80)';
       c.strokeStyle = accent || '#f59e0b';
       c.lineWidth = Math.max(1.5, base * 0.003);
       kit.roundRect(c, x, y, pw, ph, ph / 2);
@@ -269,12 +294,8 @@
         let line = words[0];
         for (let i = 1; i < words.length; i++) {
           const test = line + ' ' + words[i];
-          if (c.measureText(test).width <= maxW) {
-            line = test;
-          } else {
-            lines.push(line);
-            line = words[i];
-          }
+          if (c.measureText(test).width <= maxW) line = test;
+          else { lines.push(line); line = words[i]; }
         }
         lines.push(line);
       }
@@ -289,17 +310,10 @@
       const accent = scene.accentColor || (this.project && this.project.accentColor) || '#f59e0b';
       const base = Math.min(w, h);
       const isLandscape = w > h;
-      const highlightSet = new Set(
-        (Array.isArray(scene.highlightWords) ? scene.highlightWords : [])
-          .map(s => String(s).toLowerCase().replace(/[.,!?;:'"()]/g, ''))
-      );
+      const highlightSet = this.getHighlightSet(scene);
+      const dropShadow = !!(effects && effects.glowCaptions);
 
       c.save();
-      if (effects && effects.glowCaptions) {
-        c.shadowColor = 'rgba(0,0,0,0.85)';
-        c.shadowBlur = base * 0.025;
-        c.shadowOffsetY = 3;
-      }
 
       if (style === 'top_highlight') {
         const fs = Math.round(base * (isLandscape ? 0.056 : 0.054));
@@ -308,8 +322,7 @@
         const maxW = w * (isLandscape ? 0.78 : 0.86);
         const lines = this.wrapLines(c, text, maxW);
         const startY = scene.badge ? h * 0.14 : h * 0.095;
-        const alpha = p < 0.02 ? 1 : Math.min(1, 0.35 + p * 6);
-        c.globalAlpha = alpha;
+        c.globalAlpha = p < 0.02 ? 1 : Math.min(1, 0.35 + p * 6);
         c.textBaseline = 'top';
         c.textAlign = 'left';
 
@@ -325,11 +338,15 @@
 
           words.forEach((word) => {
             const clean = word.toLowerCase().replace(/[.,!?;:'"()]/g, '');
-            const isHighlighted = highlightSet.has(clean) || (highlightSet.size === 0 && runningWordIdx === activeWordIdx);
+            const isHi = highlightSet.has(clean) || (highlightSet.size === 0 && runningWordIdx === activeWordIdx);
+            if (dropShadow) {
+              c.fillStyle = 'rgba(0,0,0,0.68)';
+              c.fillText(word, curX, curY + 3);
+            }
             c.lineWidth = Math.max(3, fs * 0.14);
             c.strokeStyle = 'rgba(0,0,0,0.92)';
             c.strokeText(word, curX, curY);
-            c.fillStyle = isHighlighted ? accent : '#ffffff';
+            c.fillStyle = isHi ? accent : '#ffffff';
             c.fillText(word, curX, curY);
             curX += c.measureText(word + ' ').width;
             runningWordIdx++;
@@ -339,34 +356,38 @@
         const fs = Math.round(base * (isLandscape ? 0.046 : 0.044));
         const lh = fs * 1.42;
         c.font = `700 ${fs}px "Noto Sans Devanagari", Georgia, serif`;
-        const maxW = w * (isLandscape ? 0.72 : 0.80);
+        const maxW = w * (isLandscape ? 0.74 : 0.82);
         const lines = this.wrapLines(c, text, maxW);
         const padX = base * 0.055;
         const padY = base * 0.036;
-        const boxW = Math.min(w * 0.9, maxW + padX * 2);
+        const boxW = Math.min(w * 0.90, maxW + padX * 2);
         const boxH = lines.length * lh + padY * 2;
         const boxX = (w - boxW) / 2;
-        const slideOffset = p < 0.02 ? 0 : (1 - kit.easeOut(Math.min(1, p * 4))) * 24;
+        const slideOffset = p < 0.02 ? 0 : (1 - kit.easeOut(Math.min(1, p * 4))) * 22;
         const boxY = h - boxH - h * 0.095 + slideOffset;
 
         c.globalAlpha = p < 0.02 ? 1 : Math.min(1, 0.35 + p * 5);
-        c.fillStyle = 'rgba(10, 10, 18, 0.72)';
-        c.strokeStyle = 'rgba(255,255,255,0.14)';
+        c.fillStyle = 'rgba(10, 10, 18, 0.74)';
+        c.strokeStyle = 'rgba(255,255,255,0.16)';
         c.lineWidth = 1.5;
         kit.roundRect(c, boxX, boxY, boxW, boxH, base * 0.032);
         c.fill();
         c.stroke();
 
-        // Accent top bar
         c.fillStyle = accent;
         kit.roundRect(c, w / 2 - base * 0.06, boxY - 3, base * 0.12, 5, 3);
         c.fill();
 
-        c.fillStyle = '#f8fafc';
         c.textAlign = 'center';
         c.textBaseline = 'middle';
         lines.forEach((line, i) => {
-          c.fillText(line, w / 2, boxY + padY + i * lh + lh / 2);
+          const ly = boxY + padY + i * lh + lh / 2;
+          if (dropShadow) {
+            c.fillStyle = 'rgba(0,0,0,0.65)';
+            c.fillText(line, w / 2, ly + 2);
+          }
+          c.fillStyle = '#f8fafc';
+          c.fillText(line, w / 2, ly);
         });
       } else if (style === 'karaoke') {
         const fs = Math.round(base * 0.052);
@@ -410,7 +431,6 @@
           c.fillText(line, w / 2, startY + li * lh);
         });
       } else {
-        // bold_pop or fade_up
         const fs = Math.round(base * 0.056);
         const lh = fs * 1.3;
         c.font = `800 ${fs}px "Noto Sans Devanagari", system-ui, sans-serif`;
@@ -438,41 +458,30 @@
       const effects = (this.project && this.project.effects) || {};
       const base = Math.min(w, h);
 
-      // Vignette
       if (effects.vignette !== false) {
-        const g = c.createRadialGradient(w / 2, h / 2, base * 0.35, w / 2, h / 2, Math.max(w, h) * 0.75);
-        g.addColorStop(0, 'rgba(0,0,0,0)');
-        g.addColorStop(1, 'rgba(0,0,0,0.52)');
-        c.fillStyle = g;
+        c.fillStyle = this.getVignette(c, w, h);
         c.fillRect(0, 0, w, h);
       }
 
-      // Film Grain (lightweight procedural specks)
       if (effects.grain) {
-        c.save();
-        c.fillStyle = 'rgba(255,255,255,0.045)';
+        c.fillStyle = 'rgba(255,255,255,0.04)';
         const seed = Math.floor(t * 24);
-        for (let i = 0; i < 65; i++) {
-          const gx = global.AnRuKit.rand(seed + i * 13.7) * w;
-          const gy = global.AnRuKit.rand(seed + i * 29.1) * h;
-          c.fillRect(gx, gy, 2, 2);
+        for (let i = 0; i < 55; i++) {
+          c.fillRect(global.AnRuKit.rand(seed + i * 13.7) * w, global.AnRuKit.rand(seed + i * 29.1) * h, 2, 2);
         }
-        c.restore();
       }
 
-      // Brand Handle / Watermark
       const brand = (this.project && this.project.brandHandle) || '';
       if (brand.trim()) {
         c.save();
         c.font = `600 ${Math.round(base * 0.026)}px system-ui, sans-serif`;
-        c.fillStyle = 'rgba(255,255,255,0.55)';
+        c.fillStyle = 'rgba(255,255,255,0.58)';
         c.textAlign = 'center';
         c.textBaseline = 'bottom';
         c.fillText(brand.trim(), w / 2, h - base * 0.026);
         c.restore();
       }
 
-      // Progress Bar
       if (effects.progressBar) {
         const total = this.getTotalDuration();
         const prog = Math.min(1, Math.max(0, t / total));

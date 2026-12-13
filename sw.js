@@ -1,4 +1,4 @@
-const CACHE_NAME = 'anru-motion-pro-v46';
+const CACHE_NAME = 'anru-motion-pro-v50';
 const ASSETS = [
   './',
   './index.html',

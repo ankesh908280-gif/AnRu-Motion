@@ -1,11 +1,11 @@
 :root {
-  --bg: #08080c;
-  --panel: #101018;
-  --surface: #171722;
-  --surface-2: #222232;
-  --border: rgba(255, 255, 255, 0.09);
-  --text: #f4f4f7;
-  --muted: #9393a8;
+  --bg: #07070b;
+  --panel: #0f0f17;
+  --surface: #171723;
+  --surface-2: #222234;
+  --border: rgba(255, 255, 255, 0.085);
+  --text: #f5f5f8;
+  --muted: #9494ab;
   --accent: #f59e0b;
   --accent-2: #fbbf24;
   --danger: #ef4444;
@@ -66,7 +66,7 @@ button {
   justify-content: space-between;
   gap: 6px;
   padding: 0 10px;
-  background: #0c0c13;
+  background: linear-gradient(180deg, #11111a 0%, #0b0b12 100%);
   border-bottom: 1px solid var(--border);
   min-width: 0;
 }
@@ -82,9 +82,10 @@ button {
 .brand-logo {
   width: 28px;
   height: 28px;
-  border-radius: 7px;
+  border-radius: 8px;
   object-fit: cover;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.25);
+  box-shadow: 0 2px 10px rgba(245, 158, 11, 0.16);
   flex-shrink: 0;
 }
 
@@ -120,7 +121,7 @@ button {
 }
 
 .icon-btn:disabled {
-  opacity: 0.35;
+  opacity: 0.32;
   cursor: default;
 }
 
@@ -154,12 +155,19 @@ button {
   transform: scale(0.96);
 }
 
+.pill-btn.accent-outline {
+  border-color: rgba(245, 158, 11, 0.42);
+  background: rgba(245, 158, 11, 0.10);
+  color: var(--accent-2);
+}
+
 .pill-btn.primary {
-  background: linear-gradient(135deg, #f59e0b, #d97706);
+  background: linear-gradient(135deg, #fbbf24, #d97706);
   color: #09090d;
   border: none;
   font-weight: 700;
   padding: 0 11px;
+  box-shadow: 0 2px 12px rgba(245, 158, 11, 0.25);
 }
 
 .pill-btn.danger {
@@ -210,6 +218,13 @@ button {
   min-width: 0;
 }
 
+.stage-badges {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
 .preset-strip {
   display: flex;
   align-items: center;
@@ -247,7 +262,7 @@ button {
   width: 100%;
   height: 29dvh;
   min-height: 170px;
-  background: #040406;
+  background: radial-gradient(circle at 50% 45%, #12121f 0%, #050508 75%);
   border-radius: 12px;
   border: 1px solid var(--border);
   display: flex;
@@ -265,7 +280,21 @@ button {
   height: auto;
   border-radius: 8px;
   background: #000;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.72);
+}
+
+.scene-counter-badge {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  padding: 3px 8px;
+  border-radius: 99px;
+  background: rgba(10, 10, 16, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text);
+  backdrop-filter: blur(6px);
 }
 
 .fs-trigger {
@@ -276,7 +305,7 @@ button {
   height: 30px;
   border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(12, 12, 18, 0.78);
+  background: rgba(10, 10, 16, 0.78);
   backdrop-filter: blur(6px);
   color: var(--text);
   display: inline-flex;
@@ -299,13 +328,14 @@ button {
   height: 32px;
   border-radius: 50%;
   border: none;
-  background: var(--accent);
+  background: linear-gradient(135deg, #fbbf24, #d97706);
   color: #09090d;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   flex-shrink: 0;
+  box-shadow: 0 2px 10px rgba(245, 158, 11, 0.3);
 }
 
 .play-btn:active {
@@ -361,7 +391,7 @@ input[type="range"] {
 .scene-pill {
   flex-shrink: 0;
   min-width: 88px;
-  max-width: 130px;
+  max-width: 132px;
   padding: 5px 8px;
   border-radius: 8px;
   background: var(--surface);
@@ -371,6 +401,7 @@ input[type="range"] {
   flex-direction: column;
   gap: 2px;
   text-align: left;
+  transition: border-color 0.15s, background 0.15s;
 }
 
 .scene-pill.active {
@@ -443,14 +474,13 @@ input[type="range"] {
   display: flex;
 }
 
-/* Native Bottom Navigation Bar on Mobile */
 .tab-bar {
   flex: 0 0 auto;
   order: 2;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   border-top: 1px solid var(--border);
-  background: #0c0c13;
+  background: #0b0b12;
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
@@ -482,7 +512,7 @@ input[type="range"] {
 .tab-btn.active {
   color: var(--accent-2);
   border-top-color: var(--accent);
-  background: rgba(245, 158, 11, 0.06);
+  background: rgba(245, 158, 11, 0.07);
 }
 
 /* Desktop Studio Layout */
@@ -500,9 +530,6 @@ input[type="range"] {
     border-radius: 14px;
     padding: 12px;
     gap: 10px;
-  }
-
-  .stage-col {
     overflow: hidden;
   }
 
@@ -665,7 +692,6 @@ textarea.code-box {
   cursor: pointer;
 }
 
-/* Color Swatches */
 .swatch-row {
   display: flex;
   align-items: center;
@@ -720,7 +746,7 @@ details.code-drawer[open] summary {
   margin-bottom: 8px;
 }
 
-/* Fullscreen Preview Modal & Export Modal */
+/* Modals & Toast */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -783,7 +809,7 @@ details.code-drawer[open] summary {
   padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 11px;
+  gap: 12px;
 }
 
 .progress-track {

@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#08080c" />
+  <meta name="theme-color" content="#07070b" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>AnRu Motion Pro — Universal 2D Studio</title>
+  <title>AnRu Motion Pro</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
@@ -29,8 +29,11 @@
         <button id="redoBtn" class="icon-btn" title="Redo" disabled aria-label="Redo">
           <svg class="icon" viewBox="0 0 24 24"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
         </button>
+        <button id="quickZipBtn" class="pill-btn accent-outline" title="Import Project ZIP">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          ZIP
+        </button>
         <button id="aspectToggleBtn" class="pill-btn" title="Switch 9:16 or 16:9">9:16</button>
-        <button id="qualityToggleBtn" class="pill-btn" title="Switch 720p or 1080p">720p</button>
         <button id="exportBtn" class="pill-btn primary">
           <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           Export
@@ -48,11 +51,15 @@
             <button class="preset-chip" data-preset="psych_hack">Dark Psych</button>
             <button class="preset-chip" data-preset="shayari_cinema">Cinema 16:9</button>
           </div>
-          <span id="saveStateLabel" class="status-pill">Saved</span>
+          <div class="stage-badges">
+            <span id="audioMiniBadge" class="status-pill" style="display:none;">Audio</span>
+            <span id="saveStateLabel" class="status-pill">Saved</span>
+          </div>
         </div>
 
         <div class="canvas-frame">
           <canvas id="previewCanvas" width="540" height="960"></canvas>
+          <span id="sceneCounterBadge" class="scene-counter-badge">1 / 3</span>
           <button id="fsPreviewBtn" class="fs-trigger" title="Fullscreen Preview" aria-label="Fullscreen Preview">
             <svg class="icon" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
           </button>
@@ -86,18 +93,18 @@
           <!-- SCENES TAB -->
           <div id="tab-scenes" class="tab-panel active">
             <div class="field">
-              <label for="sceneCaption">Caption Text (Hindi / Hinglish / English)</label>
-              <textarea id="sceneCaption" placeholder="Write scene caption..."></textarea>
+              <label for="sceneCaption">Caption Text</label>
+              <textarea id="sceneCaption" placeholder="Write caption text..."></textarea>
             </div>
 
             <div class="grid-2">
               <div class="field">
                 <label for="sceneHighlight">Highlight Words</label>
-                <input id="sceneHighlight" type="text" placeholder="sabr, meetha" />
+                <input id="sceneHighlight" type="text" placeholder="word1, word2" />
               </div>
               <div class="field">
-                <label for="sceneBadge">Top Badge (Optional)</label>
-                <input id="sceneBadge" type="text" placeholder="01 • CLOSED OFF" />
+                <label for="sceneBadge">Top Badge</label>
+                <input id="sceneBadge" type="text" placeholder="Optional badge" />
               </div>
             </div>
 
@@ -132,10 +139,10 @@
                 </select>
               </div>
               <div class="field">
-                <label for="sceneBgStyle">Backdrop / Motion</label>
+                <label for="sceneBgStyle">Backdrop Theme</label>
                 <select id="sceneBgStyle">
                   <option value="toon_night">Night Moon</option>
-                  <option value="dark_psych">Dark Psych</option>
+                  <option value="dark_psych">Dark Studio</option>
                   <option value="sunset">Sunset Glow</option>
                   <option value="emerald">Emerald Night</option>
                 </select>
@@ -143,11 +150,11 @@
             </div>
 
             <div class="row-actions">
-              <button id="moveLeftBtn" class="pill-btn" title="Move Scene Left">
+              <button id="moveLeftBtn" class="pill-btn" title="Move Left">
                 <svg class="icon" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
                 Move
               </button>
-              <button id="moveRightBtn" class="pill-btn" title="Move Scene Right">
+              <button id="moveRightBtn" class="pill-btn" title="Move Right">
                 Move
                 <svg class="icon" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
               </button>
@@ -163,14 +170,14 @@
 
             <details class="code-drawer">
               <summary>
-                <span>Custom 2D Animation Script (customDraw)</span>
+                <span>2D Scene Script (customDraw)</span>
                 <span style="font-size:10.5px;color:var(--muted);">AnRuKit</span>
               </summary>
               <div class="field">
                 <textarea id="sceneCustomDraw" class="code-box" placeholder="// ctx, w, h, p, t, kit, scene"></textarea>
               </div>
               <div class="row-actions" style="margin-top:6px;">
-                <button id="applyCustomDrawBtn" class="pill-btn primary">Apply 2D Script</button>
+                <button id="applyCustomDrawBtn" class="pill-btn primary">Apply Script</button>
                 <button id="clearCustomDrawBtn" class="pill-btn">Clear Script</button>
               </div>
             </details>
@@ -245,7 +252,7 @@
               <input id="fxGrain" type="checkbox" />
             </label>
             <label class="toggle-row">
-              <span>Caption Drop Glow</span>
+              <span>Caption Drop Shadow</span>
               <input id="fxGlow" type="checkbox" checked />
             </label>
             <label class="toggle-row">
@@ -259,17 +266,17 @@
             <div class="card-box">
               <div class="card-box-head">
                 <div class="card-box-title">1-Tap Project .ZIP Bundle</div>
-                <span class="status-pill">Photos + Audio</span>
+                <span class="status-pill">Scenes + Audio</span>
               </div>
               <div class="row-actions">
                 <button id="importZipBtn" class="pill-btn primary">Import .ZIP</button>
                 <button id="exportZipBtn" class="pill-btn">Save .ZIP</button>
-                <input id="zipInput" type="file" accept=".zip" class="hidden-input" />
+                <input id="zipInput" type="file" accept=".zip,application/zip" class="hidden-input" />
               </div>
             </div>
 
             <div class="field">
-              <label for="jsonCodeArea">Gemini JSON Scene Code (customDraw)</label>
+              <label for="jsonCodeArea">Project JSON Code</label>
               <textarea id="jsonCodeArea" class="code-box" spellcheck="false"></textarea>
             </div>
             <div class="row-actions">
@@ -284,11 +291,11 @@
             <div class="grid-2">
               <div class="field">
                 <label for="brandTitleInput">Project Title</label>
-                <input id="brandTitleInput" type="text" placeholder="My 2D Story" />
+                <input id="brandTitleInput" type="text" placeholder="Project name" />
               </div>
               <div class="field">
                 <label for="brandHandleInput">Watermark Handle</label>
-                <input id="brandHandleInput" type="text" placeholder="@anru.dev" />
+                <input id="brandHandleInput" type="text" placeholder="@anru.mehfil" />
               </div>
             </div>
 
@@ -326,7 +333,7 @@
             </div>
 
             <div class="row-actions">
-              <button id="resetAutosaveBtn" class="pill-btn danger">Reset Saved Project</button>
+              <button id="resetAutosaveBtn" class="pill-btn danger">Reset Project</button>
             </div>
           </div>
         </div>
@@ -362,7 +369,7 @@
   <div id="fsModal" class="modal-backdrop">
     <div class="fs-modal-inner">
       <div class="fs-head">
-        <span style="font-size:13px;font-weight:700;">Fullscreen Preview</span>
+        <span style="font-size:13px;font-weight:700;">Preview</span>
         <button id="closeFsBtn" class="pill-btn">Close</button>
       </div>
       <div class="fs-stage">
@@ -380,14 +387,52 @@
     </div>
   </div>
 
-  <!-- Export Progress Modal -->
+  <!-- Pro Export Sheet Modal -->
   <div id="exportModal" class="modal-backdrop">
     <div class="modal-card">
-      <div style="font-size:14.5px;font-weight:700;">Exporting HD Video</div>
-      <div id="exportStatusText" style="font-size:12px;color:var(--muted);">Rendering frames and mixing audio...</div>
-      <div class="progress-track"><div id="exportProgressFill" class="progress-fill"></div></div>
-      <div class="row-actions" style="justify-content:flex-end;">
-        <button id="cancelExportBtn" class="pill-btn danger">Cancel</button>
+      <div class="card-box-head">
+        <span style="font-size:15px;font-weight:700;">Export Video</span>
+        <span id="exportMetaBadge" class="status-pill">9:16 • 13.0s</span>
+      </div>
+
+      <div id="exportConfigView" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="grid-2">
+          <div class="field">
+            <label for="exportQualitySelect">Resolution</label>
+            <select id="exportQualitySelect">
+              <option value="720p">720p HD (Fast)</option>
+              <option value="1080p">1080p Full HD</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="exportFormatSelect">Format</label>
+            <select id="exportFormatSelect">
+              <option value="mp4">MP4 (Reels / CapCut)</option>
+              <option value="webm">WebM (VP9)</option>
+            </select>
+          </div>
+        </div>
+        <div class="row-actions" style="justify-content:flex-end;margin-top:4px;">
+          <button id="closeExportBtn" class="pill-btn">Close</button>
+          <button id="startExportBtn" class="pill-btn primary">Start Export</button>
+        </div>
+      </div>
+
+      <div id="exportProgressView" style="display:none;flex-direction:column;gap:10px;">
+        <div id="exportStatusText" style="font-size:12px;color:var(--muted);">Rendering frames...</div>
+        <div class="progress-track"><div id="exportProgressFill" class="progress-fill"></div></div>
+        <div class="row-actions" style="justify-content:flex-end;">
+          <button id="cancelExportBtn" class="pill-btn danger">Cancel</button>
+        </div>
+      </div>
+
+      <div id="exportDoneView" style="display:none;flex-direction:column;gap:10px;">
+        <div id="exportDoneText" style="font-size:12.5px;color:#6ee7b7;font-weight:600;">Video ready!</div>
+        <div class="row-actions" style="justify-content:flex-end;">
+          <button id="closeDoneBtn" class="pill-btn">Done</button>
+          <button id="shareVideoBtn" class="pill-btn" style="display:none;">Share</button>
+          <button id="downloadVideoBtn" class="pill-btn primary">Save to Gallery</button>
+        </div>
       </div>
     </div>
   </div>
