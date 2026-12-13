@@ -1011,7 +1011,10 @@
     const file = e.target.files[0];
     if (!file) return;
     try {
-      const files = await global.AnRuZip.unzip(await file.arrayBuffer());
+      const rawFiles = await global.AnRuZip.unzip(await file.arrayBuffer());
+      const files = Array.isArray(rawFiles)
+        ? Object.fromEntries(rawFiles.map(item => [item.name, item.data]))
+        : rawFiles;
       const jsonKey = Object.keys(files).find(k => k.toLowerCase().endsWith('project.json'));
       if (!jsonKey) throw new Error('project.json missing');
       const parsed = JSON.parse(new TextDecoder('utf-8').decode(files[jsonKey]));
