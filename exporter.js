@@ -1,139 +1,181 @@
 (function (global) {
   'use strict';
 
-  function getBestMimeType() {
-    if (typeof MediaRecorder === 'undefined') return null;
-    const candidates = [
-      { mime: 'video/mp4;codecs=avc1,mp4a.40.2', ext: 'mp4' },
-      { mime: 'video/mp4', ext: 'mp4' },
-      { mime: 'video/webm;codecs=vp9,opus', ext: 'webm' },
-      { mime: 'video/webm;codecs=vp8,opus', ext: 'webm' },
-      { mime: 'video/webm', ext: 'webm' }
-    ];
-    for (const c of candidates) {
-      if (MediaRecorder.isTypeSupported(c.mime)) return c;
+  class AnRuExporter {
+    constructor(engine) {
+      this.engine = engine;
+      this.isExporting = false;
+      this.cancelled = false;
+      this.recorder = null;
+      this.wakeLock = null;
     }
-    return { mime: '', ext: 'webm' };
-  }
 
-  function createExporter() {
-    let recorder = null;
-    let rafId = null;
-    let isExporting = false;
-    let cancelled = false;
-    let chunks = [];
-    let lastBlobUrl = null;
-
-    function start(opts) {
-      // opts: { canvas, ctx, project, sceneImages, totalDuration, width, height, bitrate, audioBuffer, ensureAudioContext, startAudio, stopAudio, onProgress, onComplete, onCancel, onError }
-      if (isExporting) return;
-      if (typeof MediaRecorder === 'undefined' || !opts.canvas.captureStream) {
-        opts.onError('MediaRecorder API is not supported in this browser. Open in Android Chrome.');
-        return;
+    pickMimeType() {
+      const candidates = [
+        'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+        'video/mp4',
+        'video/webm;codecs=vp9,opus',
+        'video/webm;codecs=vp8,opus',
+        'video/webm'
+      ];
+      if (typeof MediaRecorder === 'undefined') return '';
+      for (const m of candidates) {
+        if (MediaRecorder.isTypeSupported(m)) return m;
       }
+      return '';
+    }
 
-      opts.canvas.width = opts.width;
-      opts.canvas.height = opts.height;
-
-      const fps = Math.min(60, Math.max(24, Number(opts.project.meta && opts.project.meta.fps) || 30));
-      const format = getBestMimeType();
-      const videoStream = opts.canvas.captureStream(fps);
-      const tracks = [...videoStream.getVideoTracks()];
-
-      let audioDest = null;
-      if (opts.audioBuffer) {
-        const actx = opts.ensureAudioContext();
-        if (actx) {
-          audioDest = actx.createMediaStreamDestination();
-          audioDest.stream.getAudioTracks().forEach((t) => tracks.push(t));
+    async acquireWakeLock() {
+      try {
+        if (navigator.wakeLock && navigator.wakeLock.request) {
+          this.wakeLock = await navigator.wakeLock.request('screen');
         }
+      } catch (_) {}
+    }
+
+    async releaseWakeLock() {
+      try {
+        if (this.wakeLock) {
+          await this.wakeLock.release();
+          this.wakeLock = null;
+        }
+      } catch (_) {}
+    }
+
+    cancel() {
+      this.cancelled = true;
+      if (this.recorder && this.recorder.state !== 'inactive') {
+        try { this.recorder.stop(); } catch (_) {}
+      }
+    }
+
+    async exportVideo(options) {
+      if (this.isExporting) return null;
+      const {
+        quality = '720p',
+        fps = 30,
+        voiceArrayBuffer = null,
+        voiceVolume = 1.0,
+        bgmArrayBuffer = null,
+        bgmVolume = 0.25,
+        bgmLoop = true,
+        onProgress = () => {}
+      } = options || {};
+
+      const mimeType = this.pickMimeType();
+      if (!mimeType) {
+        throw new Error('MediaRecorder is not supported in this browser.');
       }
 
-      const stream = new MediaStream(tracks);
-      const recOpts = { videoBitsPerSecond: opts.bitrate || 6000000 };
-      if (format && format.mime) recOpts.mimeType = format.mime;
+      this.isExporting = true;
+      this.cancelled = false;
+      this.engine.pause();
+      await this.acquireWakeLock();
+
+      const aspect = (this.engine.project && this.engine.project.aspect) || '9:16';
+      const dims = this.engine.getDimensions(aspect, quality, false);
+      const exportCanvas = document.createElement('canvas');
+      exportCanvas.width = dims.w;
+      exportCanvas.height = dims.h;
+
+      const totalDuration = this.engine.getTotalDuration();
+      const videoStream = exportCanvas.captureStream(fps);
+
+      let audioCtx = null;
+      const activeSources = [];
 
       try {
-        recorder = new MediaRecorder(stream, recOpts);
-      } catch (e1) {
-        try {
-          recorder = new MediaRecorder(stream);
-        } catch (e2) {
-          opts.onError('Could not initialize video recorder: ' + e2.message);
-          return;
+        // 2-Track Web Audio Mixer (Voiceover + Looping BGM)
+        if (voiceArrayBuffer || bgmArrayBuffer) {
+          const AudioContextClass = global.AudioContext || global.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+          const dest = audioCtx.createMediaStreamDestination();
+
+          if (voiceArrayBuffer) {
+            const voiceBuf = await audioCtx.decodeAudioData(voiceArrayBuffer.slice(0));
+            const voiceSrc = audioCtx.createBufferSource();
+            voiceSrc.buffer = voiceBuf;
+            const voiceGain = audioCtx.createGain();
+            voiceGain.gain.value = Math.max(0, Math.min(2, voiceVolume));
+            voiceSrc.connect(voiceGain).connect(dest);
+            activeSources.push(voiceSrc);
+          }
+
+          if (bgmArrayBuffer) {
+            const bgmBuf = await audioCtx.decodeAudioData(bgmArrayBuffer.slice(0));
+            const bgmSrc = audioCtx.createBufferSource();
+            bgmSrc.buffer = bgmBuf;
+            bgmSrc.loop = !!bgmLoop;
+            const bgmGain = audioCtx.createGain();
+            bgmGain.gain.value = Math.max(0, Math.min(1.5, bgmVolume));
+            bgmSrc.connect(bgmGain).connect(dest);
+            activeSources.push(bgmSrc);
+          }
+
+          dest.stream.getAudioTracks().forEach(track => videoStream.addTrack(track));
         }
+
+        const chunks = [];
+        const bps = quality === '1080p' ? 8000000 : 4500000;
+        const recorder = new MediaRecorder(videoStream, { mimeType, videoBitsPerSecond: bps });
+        this.recorder = recorder;
+
+        recorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) chunks.push(e.data);
+        };
+
+        const donePromise = new Promise((resolve) => {
+          recorder.onstop = () => {
+            if (this.cancelled) {
+              resolve(null);
+            } else {
+              const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
+              resolve({ blob: new Blob(chunks, { type: mimeType }), ext });
+            }
+          };
+        });
+
+        this.engine.renderFrame(0, exportCanvas);
+        recorder.start(250);
+        if (audioCtx) {
+          if (audioCtx.state === 'suspended') await audioCtx.resume();
+          activeSources.forEach(s => s.start(0));
+        }
+
+        const startPerf = performance.now();
+        await new Promise((resolve) => {
+          const tick = () => {
+            if (this.cancelled) {
+              resolve();
+              return;
+            }
+            const elapsed = (performance.now() - startPerf) / 1000;
+            if (elapsed >= totalDuration) {
+              this.engine.renderFrame(totalDuration, exportCanvas);
+              onProgress(1, totalDuration, totalDuration);
+              resolve();
+              return;
+            }
+            this.engine.renderFrame(elapsed, exportCanvas);
+            onProgress(elapsed / totalDuration, elapsed, totalDuration);
+            requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        });
+
+        activeSources.forEach(s => { try { s.stop(); } catch (_) {} });
+        if (recorder.state !== 'inactive') recorder.stop();
+        const result = await donePromise;
+        return result;
+      } finally {
+        if (audioCtx) { try { await audioCtx.close(); } catch (_) {} }
+        videoStream.getTracks().forEach(tr => tr.stop());
+        await this.releaseWakeLock();
+        this.isExporting = false;
+        this.recorder = null;
       }
-
-      isExporting = true;
-      cancelled = false;
-      chunks = [];
-
-      recorder.ondataavailable = (e) => {
-        if (e.data && e.data.size > 0) chunks.push(e.data);
-      };
-
-      recorder.onstop = () => {
-        opts.stopAudio();
-        isExporting = false;
-        if (cancelled) {
-          opts.onCancel();
-          return;
-        }
-
-        const blob = new Blob(chunks, { type: (format && format.mime) || 'video/webm' });
-        if (lastBlobUrl) URL.revokeObjectURL(lastBlobUrl);
-        const url = URL.createObjectURL(blob);
-        lastBlobUrl = url;
-
-        const safeTitle = ((opts.project.meta && opts.project.meta.title) || 'anru_motion')
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, '_')
-          .replace(/^_|_$/g, '') || 'anru_motion';
-        const ext = (format && format.ext) || 'webm';
-        const fileName = `${safeTitle}_${opts.width}x${opts.height}.${ext}`;
-        const sizeMb = (blob.size / (1024 * 1024)).toFixed(2);
-
-        opts.onComplete({ url, fileName, sizeMb });
-      };
-
-      const totalDur = opts.totalDuration || 1;
-      const startTs = performance.now();
-      global.AnRuEngine.renderFrame(opts.ctx, opts.canvas, opts.project, opts.sceneImages, 0);
-      recorder.start(250);
-      if (audioDest) opts.startAudio(0, audioDest);
-
-      function tick(now) {
-        if (!isExporting) return;
-        const elapsed = (now - startTs) / 1000;
-        const pct = Math.min(100, Math.round((elapsed / totalDur) * 100));
-        opts.onProgress(pct, elapsed, totalDur);
-
-        if (elapsed >= totalDur) {
-          global.AnRuEngine.renderFrame(opts.ctx, opts.canvas, opts.project, opts.sceneImages, totalDur);
-          if (recorder && recorder.state !== 'inactive') recorder.stop();
-          return;
-        }
-
-        global.AnRuEngine.renderFrame(opts.ctx, opts.canvas, opts.project, opts.sceneImages, elapsed);
-        rafId = requestAnimationFrame(tick);
-      }
-
-      rafId = requestAnimationFrame(tick);
     }
-
-    function cancel() {
-      if (!isExporting) return;
-      cancelled = true;
-      if (rafId) cancelAnimationFrame(rafId);
-      if (recorder && recorder.state !== 'inactive') recorder.stop();
-    }
-
-    return {
-      start,
-      cancel,
-      isRunning: () => isExporting
-    };
   }
 
-  global.AnRuExporter = { createExporter };
+  global.AnRuExporter = AnRuExporter;
 })(window);

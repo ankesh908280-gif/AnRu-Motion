@@ -1,13 +1,11 @@
 {
-  "name": "AnRu Motion — Code-to-Video Studio",
-  "short_name": "AnRu Motion",
-  "description": "Offline 9:16 mobile video editor & code-to-video motion graphics studio.",
+  "name": "AnRu Motion Pro \u2014 Universal 2D Studio",
+  "short_name": "AnRu Motion Pro",
   "start_url": "./index.html",
-  "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#07090f",
-  "theme_color": "#0c101b",
+  "background_color": "#09090d",
+  "theme_color": "#09090d",
+  "orientation": "portrait-primary",
   "icons": [
     {
       "src": "./icon-192.png",
